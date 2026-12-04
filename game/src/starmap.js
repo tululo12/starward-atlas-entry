@@ -1,0 +1,266 @@
+// starmap.js — the luminous star map: nebula, sixteen named worlds, route
+// lanes with fuel costs, the Wayfarer, and the locked Heart Star. Also the
+// travel-event modal that interrupts a jump with a decision.
+var SA = SA || {};
+(function () {
+  'use strict';
+  var W = SA.worlds;
+  var nebulaCache = null;
+
+  // The space backdrop is painted once: layered nebula clouds in teal,
+  // violet and rose over a luminous blue, with a dense star field. Space in
+  // the Silent Reef is never black.
+  function makeNebula(seed) {
+    var c = document.createElement('canvas');
+    c.width = 1280; c.height = 720;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, 1280, 720);
+    base.addColorStop(0, '#4a7dd6');
+    base.addColorStop(0.45, '#6a63d8');
+    base.addColorStop(1, '#8a5fc0');
+    g.fillStyle = base;
+    g.fillRect(0, 0, 1280, 720);
+    var rng = SA.rng.streamRng(seed, 'nebula');
+    var tints = ['#7fe7dc', '#ffb3c8', '#b9a8ff', '#8fd0ff', '#ffe3a8', '#9df2c9'];
+    for (var i = 0; i < 30; i++) {
+      var x = rng.range(-80, 1360), y = rng.range(-40, 760);
+      var r = rng.range(90, 300);
+      var grad = g.createRadialGradient(x, y, 0, x, y, r);
+      var tint = tints[i % tints.length];
+      grad.addColorStop(0, tint + 'cc');
+      grad.addColorStop(1, tint + '00');
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // Star field: many small bright points, a few with cross sparkle.
+    for (var s = 0; s < 460; s++) {
+      var sx = rng.range(0, 1280), sy = rng.range(0, 720);
+      var sr = rng.range(0.7, 2.2);
+      g.fillStyle = 'rgba(255,255,255,' + rng.range(0.5, 1).toFixed(2) + ')';
+      g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+      if (s % 37 === 0) {
+        g.strokeStyle = 'rgba(255,255,255,0.55)';
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(sx - 7, sy); g.lineTo(sx + 7, sy);
+        g.moveTo(sx, sy - 7); g.lineTo(sx, sy + 7);
+        g.stroke();
+      }
+    }
+    // Faint ring guides around the anchorage.
+    g.strokeStyle = 'rgba(255,255,255,0.16)';
+    g.lineWidth = 2;
+    [150, 265, 380].forEach(function (r) {
+      g.beginPath(); g.ellipse(640, 408, r * 1.28, r * 0.82, 0, 0, Math.PI * 2); g.stroke();
+    });
+    return c;
+  }
+
+  function nebula(seed) {
+    if (!nebulaCache) nebulaCache = makeNebula(seed);
+    return nebulaCache;
+  }
+
+  // One world: a saturated sphere with a lit side, banding, and — once its
+  // beacon burns — a gold halo. Unscanned worlds stay muted with a "?".
+  function drawPlanet(g, state, w, tick) {
+    var rec = state.worlds[w.id];
+    var known = rec.mapped || rec.scanned || w.id === 'home';
+    if (rec.beaconLit) {
+      var halo = g.createRadialGradient(w.x, w.y, w.r, w.x, w.y, w.r * 2.4);
+      halo.addColorStop(0, 'rgba(255,205,80,0.75)');
+      halo.addColorStop(1, 'rgba(255,205,80,0)');
+      g.fillStyle = halo;
+      g.beginPath(); g.arc(w.x, w.y, w.r * 2.4, 0, Math.PI * 2); g.fill();
+    }
+    var grad = g.createRadialGradient(w.x - w.r * 0.4, w.y - w.r * 0.4, w.r * 0.2, w.x, w.y, w.r);
+    grad.addColorStop(0, known ? '#ffffff' : '#dfe9f5');
+    grad.addColorStop(0.35, w.color);
+    grad.addColorStop(1, w.color2);
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(w.x, w.y, w.r, 0, Math.PI * 2); g.fill();
+    g.save();
+    g.beginPath(); g.arc(w.x, w.y, w.r, 0, Math.PI * 2); g.clip();
+    g.fillStyle = 'rgba(255,255,255,0.28)';
+    g.beginPath(); g.ellipse(w.x, w.y - w.r * 0.25, w.r, w.r * 0.22, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(20,30,80,0.16)';
+    g.beginPath(); g.ellipse(w.x, w.y + w.r * 0.4, w.r, w.r * 0.2, 0, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,0.75)';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(w.x, w.y, w.r, 0, Math.PI * 2); g.stroke();
+    if (w.id === 'heart') drawHeartStar(g, state, w, tick);
+    // Name beside the world, flipped above it where the frame edge or the
+    // destination panel would swallow it; unscanned worlds keep their mystery.
+    var label = w.id === 'heart' ? '' : (known ? w.name : '? ? ?');
+    var nameAbove = false;
+    if (label) {
+      var side = w.label || 'below';
+      nameAbove = side === 'above';
+      if (side === 'left') {
+        SA.hud.haloText(g, label, w.x - w.r - 8, w.y, 30, '#16264d', 'right');
+      } else {
+        SA.hud.haloText(g, label, w.x, nameAbove ? w.y - w.r - 21 : w.y + w.r + 21, 30, '#16264d');
+      }
+    }
+    if (rec.beaconLit && state.at !== w.id) {
+      SA.hud.haloText(g, 'BEACON LIT', w.x, nameAbove ? w.y - w.r - 54 : w.y - w.r - 16, 24, '#b35c00');
+    }
+  }
+
+  // The Heart Star: dim and labelled with its price until the atlas is
+  // complete, then a great gold star with rays.
+  function drawHeartStar(g, state, w, tick) {
+    var lit = SA.resources.heartUnlocked(state) || state.outcome === 'win';
+    var pulse = 1 + Math.sin(tick / 18) * 0.06;
+    if (lit) {
+      var halo = g.createRadialGradient(w.x, w.y, 10, w.x, w.y, 150 * pulse);
+      halo.addColorStop(0, 'rgba(255,230,150,0.95)');
+      halo.addColorStop(0.5, 'rgba(255,190,80,0.5)');
+      halo.addColorStop(1, 'rgba(255,190,80,0)');
+      g.fillStyle = halo;
+      g.beginPath(); g.arc(w.x, w.y, 150 * pulse, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,220,120,0.8)';
+      g.lineWidth = 4;
+      for (var i = 0; i < 8; i++) {
+        var a = (i / 8) * Math.PI * 2 + tick / 240;
+        g.beginPath();
+        g.moveTo(w.x + Math.cos(a) * 34, w.y + Math.sin(a) * 34);
+        g.lineTo(w.x + Math.cos(a) * 78 * pulse, w.y + Math.sin(a) * 78 * pulse);
+        g.stroke();
+      }
+    }
+    SA.hud.haloText(g, 'HEART STAR', w.x - w.r - 12, w.y - 16, 28, '#7a4d00', 'right');
+    if (!lit) SA.hud.haloText(g, '12 FRAGMENTS + 5 BEACONS', w.x - w.r - 12, w.y + 28, 24, '#7a4d00', 'right');
+  }
+
+  // The Wayfarer: a bright dart with fins, a canopy glint and a drifting
+  // engine trail, drawn large enough to read at thumbnail size.
+  function drawShip(g, x, y, scale, tick) {
+    g.save();
+    g.translate(x, y);
+    g.scale(scale, scale);
+    var bob = Math.sin(tick / 22) * 2;
+    g.translate(0, bob);
+    // Engine trail: three fading puffs behind the hull.
+    for (var i = 0; i < 3; i++) {
+      g.fillStyle = 'rgba(140,230,255,' + (0.5 - i * 0.13) + ')';
+      g.beginPath();
+      g.ellipse(-26 - i * 12, 2 + Math.sin(tick / 9 + i) * 2, 9 - i * 2, 5 - i, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // Fins.
+    g.fillStyle = '#ff8a5c';
+    g.beginPath(); g.moveTo(-6, -4); g.lineTo(-20, -18); g.lineTo(-12, 0); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-6, 6); g.lineTo(-20, 20); g.lineTo(-12, 2); g.closePath(); g.fill();
+    // Hull.
+    var hull = g.createLinearGradient(0, -12, 0, 12);
+    hull.addColorStop(0, '#ffffff');
+    hull.addColorStop(0.5, '#cfe8ff');
+    hull.addColorStop(1, '#7fb8ea');
+    g.fillStyle = hull;
+    g.beginPath();
+    g.moveTo(26, 1); g.lineTo(6, -11); g.lineTo(-16, -8); g.lineTo(-20, 1);
+    g.lineTo(-16, 10); g.lineTo(6, 12); g.closePath(); g.fill();
+    g.strokeStyle = '#2f5f9e'; g.lineWidth = 2; g.stroke();
+    // Canopy and stripe.
+    g.fillStyle = '#2fd4c4';
+    g.beginPath(); g.ellipse(10, -2, 7, 4.5, -0.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffb84d';
+    g.fillRect(-14, 3, 22, 3.5);
+    g.restore();
+  }
+
+  // The full map: lanes, worlds, the ship and its marker ring.
+  function drawMap(g, state, tick) {
+    g.drawImage(nebula(state.seed), 0, 0);
+    // Lanes: faint everywhere, bright from the ship's world with cost labels.
+    W.EDGES.forEach(function (e) {
+      var a = W.worldById(e[0]), b = W.worldById(e[1]);
+      var mine = e[0] === state.at || e[1] === state.at;
+      var heartLane = (e[0] === 'heart' || e[1] === 'heart') && SA.resources.heartUnlocked(state);
+      g.strokeStyle = heartLane ? 'rgba(255,205,80,0.95)' :
+        mine ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.30)';
+      g.lineWidth = mine || heartLane ? 4 : 2;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      if (mine) {
+        var destId = e[0] === state.at ? e[1] : e[0];
+        var dest = W.worldById(destId);
+        // Label the outward lanes: the routes that push the chart further.
+        if (dest.ring >= W.worldById(state.at).ring) {
+          var cost = SA.resources.jumpCost(state, state.at, destId);
+          var hereW = W.worldById(state.at);
+          var frac = dest.id === 'sable' ? 0.65 : 0.55;
+          var lx = hereW.x + (dest.x - hereW.x) * frac;
+          var ly = hereW.y + (dest.y - hereW.y) * frac - 24;
+          SA.hud.haloText(g, cost + ' FUEL', lx, ly, 28, '#0b4d7a');
+        }
+      }
+    });
+    W.WORLDS.forEach(function (w) { drawPlanet(g, state, w, tick); });
+    // Selection ring.
+    var sel = W.worldById(state.selected);
+    if (sel && state.selected !== state.at) {
+      g.strokeStyle = '#ffb84d'; g.lineWidth = 4;
+      g.beginPath(); g.arc(sel.x, sel.y, sel.r + 10 + Math.sin(tick / 10) * 2, 0, Math.PI * 2); g.stroke();
+    }
+    // Ship and marker. The marker rides in a small pale chip above the ship
+    // so it never collides with world names; end screens skip the chip.
+    var here = W.worldById(state.at);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 3;
+    g.beginPath(); g.arc(here.x, here.y, here.r + 12, 0, Math.PI * 2); g.stroke();
+    var shipX = here.x > 1000 ? here.x - here.r - 34 : here.x + here.r + 30;
+    var shipY = here.y - here.r - 8;
+    drawShip(g, shipX, shipY, 1.6, tick);
+    if (!state.outcome) {
+      var chipX = Math.max(8, Math.min(1280 - 202, shipX - 95));
+      SA.hud.panel(g, chipX, shipY - 58, 190, 34);
+      SA.hud.plainText(g, 'YOU ARE HERE', chipX + 95, shipY - 40, 24, '#0b4d7a', 'center', 800);
+    }
+  }
+
+  function hitWorld(x, y) {
+    var best = null, bestD = 1e9;
+    W.WORLDS.forEach(function (w) {
+      var d = Math.hypot(x - w.x, y - w.y);
+      if (d < w.r + 16 && d < bestD) { best = w.id; bestD = d; }
+    });
+    return best;
+  }
+
+  // The travel-event decision, drawn over the still-visible map: a pale
+  // panel with two priced choices. The route is a decision, not a dice roll
+  // the player merely watches.
+  function drawJumpEvent(g, state) {
+    var ev = state.pendingEvent;
+    if (!ev) return;
+    var x = 340, y = 196, w = 600, h = 316;
+    SA.hud.panel(g, x, y, w, h);
+    var dest = W.worldById(ev.dest);
+    if (ev.type === 'storm') {
+      SA.hud.plainText(g, 'SOLAR STORM', x + w / 2, y + 44, 42, '#8a3d00', 'center', 800);
+      SA.hud.plainText(g, 'A flare front blocks the lane to ' + dest.name + '.', x + w / 2, y + 92, 27, '#16264d', 'center', 700);
+      var dmg = Math.floor(12 * (state.upgrades.hullplate ? 0.5 : 1));
+      SA.hud.button(g, 'ev-ride', x + 36, y + 140, 248, 96, 'RIDE IT OUT', { size: 28 });
+      SA.hud.plainText(g, 'HULL -' + dmg, x + 160, y + 262, 28, '#c73e1d', 'center', 800);
+      SA.hud.button(g, 'ev-burn', x + 316, y + 140, 248, 96, 'BURN AROUND', { size: 28, disabled: state.fuel < 8 });
+      SA.hud.plainText(g, 'FUEL -8', x + 440, y + 262, 28, '#0b7ea8', 'center', 800);
+    } else {
+      SA.hud.plainText(g, 'ASTEROID LANE', x + w / 2, y + 44, 42, '#8a3d00', 'center', 800);
+      SA.hud.plainText(g, 'Tumbling rocks crowd the lane to ' + dest.name + '.', x + w / 2, y + 92, 27, '#16264d', 'center', 700);
+      var hit = Math.floor(10 * (state.upgrades.hullplate ? 0.5 : 1));
+      SA.hud.button(g, 'ev-thread', x + 36, y + 140, 248, 96, 'THREAD IT', { size: 28 });
+      SA.hud.plainText(g, 'HULL -' + hit + ' OR ALLOY +6', x + 160, y + 262, 26, '#c73e1d', 'center', 800);
+      SA.hud.button(g, 'ev-round', x + 316, y + 140, 248, 96, 'LONG WAY ROUND', { size: 26, disabled: state.fuel < 6 });
+      SA.hud.plainText(g, 'FUEL -6', x + 440, y + 262, 28, '#0b7ea8', 'center', 800);
+    }
+  }
+
+  SA.starmap = {
+    drawMap: drawMap,
+    drawShip: drawShip,
+    drawJumpEvent: drawJumpEvent,
+    hitWorld: hitWorld,
+    nebula: nebula
+  };
+})();
