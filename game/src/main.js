@@ -38,7 +38,7 @@ var SA = SA || {};
   // Cover-mode HUD: title and numbers share one slim band so the chart
   // itself keeps the frame.
   function drawCoverHud() {
-    SA.hud.panel(g, 12, 10, 1256, 118);
+    SA.hud.panel(g, 12, 10, 1256, 112);
     SA.hud.plainText(g, 'STARWARD ATLAS', 36, 54, 72, '#16264d', 'left', 800);
     SA.hud.plainText(g, 'Chart the Silent Reef', 38, 106, 26, '#0b4d7a', 'left', 700);
     function pair(label, value, x, y, color) {

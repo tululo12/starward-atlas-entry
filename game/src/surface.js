@@ -308,9 +308,9 @@ var SA = SA || {};
       });
       var yld = SA.upgrades.crystalYield(state, world.ring);
       if (site.done) {
-        SA.hud.haloText(g, 'HARVESTED', c.x, c.y + 32, 28, '#5a6b82');
+        SA.hud.haloText(g, 'HARVESTED', c.x, c.y + 34, 30, '#5a6b82');
       } else {
-        SA.hud.haloText(g, 'CRYSTAL FIELD +' + yld + ' FUEL', c.x, c.y - 34, 28, '#0b4d7a');
+        SA.hud.haloText(g, 'CRYSTAL FIELD +' + yld + ' FUEL', c.x, c.y - 36, 30, '#0b4d7a');
       }
     } else if (site.type === 'wreck') {
       g.save(); g.translate(c.x, c.y); g.rotate(-0.18);
@@ -321,7 +321,7 @@ var SA = SA || {};
       g.fillStyle = '#ffd98a'; g.fillRect(-18, 2, 34, 5);
       g.fillStyle = '#7a4d2a'; g.beginPath(); g.arc(2, -4, 6, 0, Math.PI * 2); g.fill();
       g.restore();
-      SA.hud.haloText(g, site.done ? 'ALLOY WRECK — SALVAGED' : 'ALLOY WRECK', c.x, c.y - 30, 28, '#8a4d00');
+      SA.hud.haloText(g, site.done ? 'ALLOY WRECK — SALVAGED' : 'ALLOY WRECK', c.x, c.y - 32, 30, '#8a4d00');
     } else if (site.type === 'ruins') {
       g.fillStyle = '#e8ddc4';
       [[-26, 30], [-8, 46], [10, 36], [26, 22]].forEach(function (p) {
@@ -337,7 +337,7 @@ var SA = SA || {};
         var gx = c.x - 20 + i * 13;
         g.fillRect(gx, c.y - 12 + (i % 2) * 7, 6, 11);
       }
-      SA.hud.haloText(g, site.done ? 'RUINS — CHARTED' : 'ANCIENT RUINS', c.x, c.y - 54, 28, '#7a4d00');
+      SA.hud.haloText(g, site.done ? 'RUINS — CHARTED' : 'ANCIENT RUINS', c.x, c.y - 56, 30, '#7a4d00');
     } else if (site.type === 'geyser') {
       g.fillStyle = '#c9b8a3';
       g.beginPath();
@@ -350,7 +350,7 @@ var SA = SA || {};
         g.arc(c.x + Math.sin(tick / 10 + p) * 3, c.y - 14 - ph * 10, 5 + ph * 2.5, 0, Math.PI * 2);
         g.fill();
       }
-      SA.hud.haloText(g, 'GEYSER', c.x, c.y - 34, 28, '#5b3fd4');
+      SA.hud.haloText(g, 'GEYSER', c.x, c.y - 36, 30, '#5b3fd4');
     } else if (site.type === 'beacon') {
       var lit = state.worlds[world.id].beaconLit;
       if (lit) {
@@ -366,7 +366,7 @@ var SA = SA || {};
       g.beginPath(); g.arc(c.x, c.y - 40, 9, 0, Math.PI * 2); g.fill();
       g.strokeStyle = '#5a7aa8'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(c.x - 16, c.y + 12); g.lineTo(c.x, c.y - 12); g.lineTo(c.x + 16, c.y + 12); g.stroke();
-      SA.hud.haloText(g, lit ? 'BEACON LIT' : 'BEACON — 10 ALLOY', c.x, c.y - 62, 28, '#7a4d00');
+      SA.hud.haloText(g, lit ? 'BEACON LIT' : 'BEACON — 10 ALLOY', c.x, c.y - 64, 30, '#7a4d00');
     }
   }
 
@@ -374,8 +374,8 @@ var SA = SA || {};
     var c = tileCenter(visit.rover.px, visit.rover.py);
     var dir = visit.rover.dir;
     g.fillStyle = 'rgba(20,40,80,0.25)';
-    g.beginPath(); g.ellipse(c.x, c.y + 16, 36, 8, 0, 0, Math.PI * 2); g.fill();
-    g.save(); g.translate(c.x, c.y); g.scale(dir, 1);
+    g.beginPath(); g.ellipse(c.x, c.y + 20, 44, 10, 0, 0, Math.PI * 2); g.fill();
+    g.save(); g.translate(c.x, c.y); g.scale(dir * 1.25, 1.25);
     // Wheels.
     g.fillStyle = '#33415e';
     [-24, -8, 8, 24].forEach(function (wx) {
@@ -464,7 +464,7 @@ var SA = SA || {};
     g.strokeStyle = '#ffffff'; g.lineWidth = 3;
     g.beginPath(); g.ellipse(lc.x, lc.y + 6, 34, 12, 0, 0, Math.PI * 2); g.stroke();
     SA.starmap.drawShip(g, lc.x, lc.y - 12, 0.9, tick);
-    SA.hud.haloText(g, 'LANDER', lc.x, lc.y - 44, 28, '#0b4d7a');
+    SA.hud.haloText(g, 'LANDER', lc.x, lc.y - 46, 30, '#0b4d7a');
     surface.sites.forEach(function (s) { drawSite(g, state, s, tick); });
     // Dust storm: a bright swirling cell, never a dark one.
     if (surface.storm) {
@@ -478,7 +478,7 @@ var SA = SA || {};
         g.arc(sc.x, sc.y, 14 + a * 13, tick / 8 + a, tick / 8 + a + 3.6);
         g.stroke();
       }
-      SA.hud.haloText(g, 'DUST STORM', sc.x, sc.y - TH * 1.9, 28, '#8a3d00');
+      SA.hud.haloText(g, 'DUST STORM', sc.x, sc.y - TH * 1.9, 30, '#8a3d00');
     }
     drawRover(g, visit, tick);
     // Floating harvest numbers.
@@ -489,18 +489,18 @@ var SA = SA || {};
     // Bottom bar: world name, actions, controls hint.
     SA.hud.plainText(g, world.name + ' — ' + W.ringName(world.ring) + ' · ' + world.danger,
       24, 676, 28, '#16264d', 'left', 800);
-    SA.hud.button(g, 'scan', 520, 652, 190, 54, 'SCAN — 2 CHARGE', { primary: true, size: 22 });
-    SA.hud.button(g, 'liftoff', 718, 652, 190, 54, 'LIFT OFF — 3 FUEL', { size: 22 });
-    SA.hud.button(g, 'recall', 916, 652, 190, 54, 'RECALL — 2 FUEL', { size: 22 });
-    SA.hud.plainText(g, 'WASD / Arrows — drive · SPACE — scan · Click a site to drive there',
-      24, 706, 22, '#16264d', 'left', 700);
+    SA.hud.button(g, 'scan', 540, 658, 210, 46, 'SCAN — 2 CHARGE', { primary: true, size: 24 });
+    SA.hud.button(g, 'liftoff', 758, 658, 210, 46, 'LIFT OFF — 3 FUEL', { size: 24 });
+    SA.hud.button(g, 'recall', 976, 658, 210, 46, 'RECALL — 2 FUEL', { size: 24 });
+    SA.hud.plainText(g, 'WASD / Arrows — drive · SPACE — scan',
+      24, 712, 22, '#16264d', 'left', 700);
     if (visit.showLog) drawSurfaceLog(g, state);
     else drawMinimap(g, state);
     // Last log entry strip (the full log panel replaces it when open).
     var last = state.log[state.log.length - 1];
     if (last && !visit.showLog) {
-      SA.hud.panel(g, 24, 600, 660, 40);
-      SA.hud.plainText(g, last.text, 38, 621, 23, '#16264d', 'left', 700);
+      SA.hud.panel(g, 24, 598, 660, 44);
+      SA.hud.plainText(g, last.text, 38, 621, 25, '#16264d', 'left', 700);
     }
   }
 
@@ -523,22 +523,44 @@ var SA = SA || {};
     g.fill();
   }
 
-  // The discovery log panel: three newest entries in big type, short lines,
-  // inside a panel under 30% of the frame width so the world keeps the rest.
-  // 28px is the largest size that keeps every entry to two lines here.
+  // The discovery log panel: three newest entries in big type, each entry
+  // a gold world name and its find in navy, inside a panel under 30% of
+  // the frame width so the world keeps the rest. Entries wrap to at most
+  // two lines; the panel grows down, never wider.
   function drawSurfaceLog(g, state) {
-    var x = 884, y = 240, w = 380, h = 300;
+    var x = 896, y = 236, w = 368, h = 306;
     SA.hud.panel(g, x, y, w, h);
-    SA.hud.plainText(g, 'DISCOVERY LOG', x + 20, y + 34, 32, '#7a4d00', 'left', 800);
+    SA.hud.plainText(g, 'DISCOVERY LOG', x + 18, y + 30, 30, '#7a4d00', 'left', 800);
     var entries = SA.log.recent(state, 3);
-    var ly = y + 78;
+    var ly = y + 70;
     entries.forEach(function (e) {
-      wrapLines(g, e.text, w - 40, 28).forEach(function (line) {
-        SA.hud.plainText(g, line, x + 20, ly, 28, '#16264d', 'left', 700);
-        ly += 32;
+      logEntryLines(g, e.text, w - 44).forEach(function (line) {
+        if (ly > y + h - 16) return;
+        drawLogLine(g, line, x + 18, ly);
+        ly += 38;
       });
-      ly += 10;
+      ly += 8;
     });
+  }
+
+  // Wrap one entry for the panel; entry texts are kept short enough to
+  // land on two lines at this size (see log.js notes).
+  function logEntryLines(g, text, maxW) {
+    return wrapLines(g, text, maxW, 32);
+  }
+
+  // One log line: a leading "WORLD —" name in dark gold, the rest navy.
+  function drawLogLine(g, line, x, y) {
+    var cut = line.indexOf(' — ');
+    if (cut < 0) {
+      SA.hud.plainText(g, line, x, y, 32, '#16264d', 'left', 700);
+      return;
+    }
+    var name = line.slice(0, cut + 3);
+    SA.hud.plainText(g, name, x, y, 32, '#8a5a00', 'left', 800);
+    g.font = '800 32px "Segoe UI", Arial, sans-serif';
+    var nameW = g.measureText(name).width;
+    SA.hud.plainText(g, line.slice(cut + 3), x + nameW, y, 32, '#16264d', 'left', 700);
   }
 
   function wrapLines(g, text, maxW, size) {

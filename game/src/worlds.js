@@ -15,7 +15,7 @@ var SA = SA || {};
     // Inner ring — gentle worlds, crystal rich, no travel hazards.
     { id: 'verdance', name: 'VERDANCE', ring: 1, x: 500, y: 298, r: 26, label: 'above',
       color: '#3fd97e', color2: '#0f9d63', danger: 'SAFE', beacon: false, fragment: false,
-      kind: 'crystal', ground: '#7fe0a0', ground2: '#4cb877', sky: '#c8ffe0' },
+      kind: 'crystal', ground: '#7fe6a4', ground2: '#4cc47a', sky: '#c8ffe0' },
     { id: 'kestrel', name: 'KESTREL', ring: 1, x: 702, y: 268, r: 24, label: 'above',
       color: '#ffb347', color2: '#e07b2a', danger: 'SAFE', beacon: false, fragment: true,
       kind: 'wreck', ground: '#f6c97b', ground2: '#e0a558', sky: '#ffe9bd' },
@@ -43,7 +43,7 @@ var SA = SA || {};
       kind: 'beacon', ground: '#cdb0ff', ground2: '#9a76e8', sky: '#efe4ff' },
     { id: 'vesper', name: 'VESPER', ring: 2, x: 578, y: 640, r: 27, label: 'left',
       color: '#8f7bff', color2: '#4b3bb8', danger: 'STORMY', beacon: true, fragment: true,
-      kind: 'beacon', ground: '#b9a8ff', ground2: '#8570e0', sky: '#ffd9ec' },
+      kind: 'beacon', ground: '#bdaaff', ground2: '#8c74e8', sky: '#ffd9ec' },
     { id: 'cinder', name: 'CINDER', ring: 2, x: 338, y: 540, r: 25, label: 'above',
       color: '#ff7a59', color2: '#c73e1d', danger: 'STORMY', beacon: false, fragment: true,
       kind: 'ruins', ground: '#ffb08a', ground2: '#e07a4e', sky: '#ffe3cf' }

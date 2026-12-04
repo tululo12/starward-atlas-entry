@@ -15,25 +15,25 @@ var SA = SA || {};
     c.width = 1280; c.height = 720;
     var g = c.getContext('2d');
     var base = g.createLinearGradient(0, 0, 1280, 720);
-    base.addColorStop(0, '#4a7dd6');
-    base.addColorStop(0.45, '#6a63d8');
-    base.addColorStop(1, '#8a5fc0');
+    base.addColorStop(0, '#5a8ef0');
+    base.addColorStop(0.45, '#7a68e8');
+    base.addColorStop(1, '#9a6ad4');
     g.fillStyle = base;
     g.fillRect(0, 0, 1280, 720);
     var rng = SA.rng.streamRng(seed, 'nebula');
-    var tints = ['#7fe7dc', '#ffb3c8', '#b9a8ff', '#8fd0ff', '#ffe3a8', '#9df2c9'];
+    var tints = ['#6fe9da', '#ffa4c2', '#ac96ff', '#74c4ff', '#ffd98a', '#84eebd'];
     for (var i = 0; i < 30; i++) {
       var x = rng.range(-80, 1360), y = rng.range(-40, 760);
       var r = rng.range(90, 300);
       var grad = g.createRadialGradient(x, y, 0, x, y, r);
       var tint = tints[i % tints.length];
-      grad.addColorStop(0, tint + 'cc');
+      grad.addColorStop(0, tint + 'd9');
       grad.addColorStop(1, tint + '00');
       g.fillStyle = grad;
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     }
     // Star field: many small bright points, a few with cross sparkle.
-    for (var s = 0; s < 460; s++) {
+    for (var s = 0; s < 550; s++) {
       var sx = rng.range(0, 1280), sy = rng.range(0, 720);
       var sr = rng.range(0.7, 2.2);
       g.fillStyle = 'rgba(255,255,255,' + rng.range(0.5, 1).toFixed(2) + ')';
@@ -61,34 +61,42 @@ var SA = SA || {};
     return nebulaCache;
   }
 
+  // Drawn radius: outer worlds swell most so the far chart reads first;
+  // every map element (disc, halo, labels, rings, ship offset, hit test)
+  // shares this one scale so nothing drifts out of register.
+  function radiusOf(w) {
+    return w.r * (w.ring >= 3 ? 1.15 : 1.1);
+  }
+
   // One world: a saturated sphere with a lit side, banding, and — once its
   // beacon burns — a gold halo. Unscanned worlds stay muted with a "?".
   function drawPlanet(g, state, w, tick) {
     var rec = state.worlds[w.id];
     var known = rec.mapped || rec.scanned || w.id === 'home';
+    var r = radiusOf(w);
     if (rec.beaconLit) {
-      var halo = g.createRadialGradient(w.x, w.y, w.r, w.x, w.y, w.r * 2.4);
+      var halo = g.createRadialGradient(w.x, w.y, r, w.x, w.y, r * 2.4);
       halo.addColorStop(0, 'rgba(255,205,80,0.75)');
       halo.addColorStop(1, 'rgba(255,205,80,0)');
       g.fillStyle = halo;
-      g.beginPath(); g.arc(w.x, w.y, w.r * 2.4, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(w.x, w.y, r * 2.4, 0, Math.PI * 2); g.fill();
     }
-    var grad = g.createRadialGradient(w.x - w.r * 0.4, w.y - w.r * 0.4, w.r * 0.2, w.x, w.y, w.r);
+    var grad = g.createRadialGradient(w.x - r * 0.4, w.y - r * 0.4, r * 0.2, w.x, w.y, r);
     grad.addColorStop(0, known ? '#ffffff' : '#dfe9f5');
-    grad.addColorStop(0.35, w.color);
+    grad.addColorStop(0.45, w.color);
     grad.addColorStop(1, w.color2);
     g.fillStyle = grad;
-    g.beginPath(); g.arc(w.x, w.y, w.r, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(w.x, w.y, r, 0, Math.PI * 2); g.fill();
     g.save();
-    g.beginPath(); g.arc(w.x, w.y, w.r, 0, Math.PI * 2); g.clip();
+    g.beginPath(); g.arc(w.x, w.y, r, 0, Math.PI * 2); g.clip();
     g.fillStyle = 'rgba(255,255,255,0.28)';
-    g.beginPath(); g.ellipse(w.x, w.y - w.r * 0.25, w.r, w.r * 0.22, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(20,30,80,0.16)';
-    g.beginPath(); g.ellipse(w.x, w.y + w.r * 0.4, w.r, w.r * 0.2, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(w.x, w.y - r * 0.25, r, r * 0.22, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(20,30,80,0.12)';
+    g.beginPath(); g.ellipse(w.x, w.y + r * 0.4, r, r * 0.2, 0, 0, Math.PI * 2); g.fill();
     g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.75)';
     g.lineWidth = 2;
-    g.beginPath(); g.arc(w.x, w.y, w.r, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(w.x, w.y, r, 0, Math.PI * 2); g.stroke();
     if (w.id === 'heart') drawHeartStar(g, state, w, tick);
     // Name beside the world, flipped above it where the frame edge or the
     // destination panel would swallow it; unscanned worlds keep their mystery.
@@ -98,13 +106,13 @@ var SA = SA || {};
       var side = w.label || 'below';
       nameAbove = side === 'above';
       if (side === 'left') {
-        SA.hud.haloText(g, label, w.x - w.r - 8, w.y, 30, '#16264d', 'right');
+        SA.hud.haloText(g, label, w.x - r - 10, w.y, 34, '#16264d', 'right');
       } else {
-        SA.hud.haloText(g, label, w.x, nameAbove ? w.y - w.r - 21 : w.y + w.r + 21, 30, '#16264d');
+        SA.hud.haloText(g, label, w.x, nameAbove ? w.y - r - 24 : w.y + r + 24, 34, '#16264d');
       }
     }
     if (rec.beaconLit && state.at !== w.id) {
-      SA.hud.haloText(g, 'BEACON LIT', w.x, nameAbove ? w.y - w.r - 54 : w.y - w.r - 16, 24, '#b35c00');
+      SA.hud.haloText(g, 'BEACON LIT', w.x, nameAbove ? w.y - r - 60 : w.y - r - 18, 26, '#b35c00');
     }
   }
 
@@ -181,7 +189,7 @@ var SA = SA || {};
       var heartLane = (e[0] === 'heart' || e[1] === 'heart') && SA.resources.heartUnlocked(state);
       g.strokeStyle = heartLane ? 'rgba(255,205,80,0.95)' :
         mine ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.30)';
-      g.lineWidth = mine || heartLane ? 4 : 2;
+      g.lineWidth = mine || heartLane ? 6 : 3;
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
       if (mine) {
         var destId = e[0] === state.at ? e[1] : e[0];
@@ -190,10 +198,10 @@ var SA = SA || {};
         if (dest.ring >= W.worldById(state.at).ring) {
           var cost = SA.resources.jumpCost(state, state.at, destId);
           var hereW = W.worldById(state.at);
-          var frac = dest.id === 'sable' ? 0.65 : 0.55;
+          var frac = dest.id === 'sable' ? 0.66 : dest.id === 'gloam' ? 0.6 : 0.55;
           var lx = hereW.x + (dest.x - hereW.x) * frac;
-          var ly = hereW.y + (dest.y - hereW.y) * frac - 24;
-          SA.hud.haloText(g, cost + ' FUEL', lx, ly, 28, '#0b4d7a');
+          var ly = hereW.y + (dest.y - hereW.y) * frac - (dest.id === 'sable' ? 44 : dest.id === 'cinder' ? 30 : 24);
+          costPill(g, cost + ' FUEL', lx, ly);
         }
       }
     });
@@ -202,28 +210,45 @@ var SA = SA || {};
     var sel = W.worldById(state.selected);
     if (sel && state.selected !== state.at) {
       g.strokeStyle = '#ffb84d'; g.lineWidth = 4;
-      g.beginPath(); g.arc(sel.x, sel.y, sel.r + 10 + Math.sin(tick / 10) * 2, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(sel.x, sel.y, radiusOf(sel) + 10 + Math.sin(tick / 10) * 2, 0, Math.PI * 2); g.stroke();
     }
-    // Ship and marker. The marker rides in a small pale chip above the ship
-    // so it never collides with world names; end screens skip the chip.
+    // Ship and marker. The marker rides in a pale chip clear of the ship
+    // and of world names; end screens skip the chip.
     var here = W.worldById(state.at);
-    g.strokeStyle = '#ffffff'; g.lineWidth = 3;
-    g.beginPath(); g.arc(here.x, here.y, here.r + 12, 0, Math.PI * 2); g.stroke();
-    var shipX = here.x > 1000 ? here.x - here.r - 34 : here.x + here.r + 30;
-    var shipY = here.y - here.r - 8;
-    drawShip(g, shipX, shipY, 1.6, tick);
+    var hr = radiusOf(here);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 4;
+    g.beginPath(); g.arc(here.x, here.y, hr * 1.3 + 16, 0, Math.PI * 2); g.stroke();
+    var shipX = here.x > 1000 ? here.x - hr - 44 : here.x + hr + 40;
+    var shipY = here.y - hr - 16;
+    drawShip(g, shipX, shipY, 2.05, tick);
     if (!state.outcome) {
-      var chipX = Math.max(8, Math.min(1280 - 202, shipX - 95));
-      SA.hud.panel(g, chipX, shipY - 58, 190, 34);
-      SA.hud.plainText(g, 'YOU ARE HERE', chipX + 95, shipY - 40, 24, '#0b4d7a', 'center', 800);
+      var chipX = shipX + (here.x > 1000 ? -300 : 110);
+      var chipY = shipY + 16;
+      chipX = Math.max(8, Math.min(1280 - 202, chipX));
+      chipY = Math.max(140, Math.min(720 - 44, chipY));
+      SA.hud.panel(g, chipX, chipY, 190, 34);
+      SA.hud.plainText(g, 'YOU ARE HERE', chipX + 95, chipY + 18, 24, '#0b4d7a', 'center', 800);
     }
+  }
+
+  // A route cost on a pale pill, big enough to read at thumbnail size.
+  function costPill(g, text, x, y) {
+    g.font = '800 32px "Segoe UI", Arial, sans-serif';
+    var w = g.measureText(text).width + 24;
+    SA.hud.roundRect(g, x - w / 2, y - 20, w, 40, 20);
+    g.fillStyle = 'rgba(240,250,255,0.94)';
+    g.fill();
+    g.strokeStyle = 'rgba(90,140,220,0.65)';
+    g.lineWidth = 2;
+    g.stroke();
+    SA.hud.plainText(g, text, x, y + 1, 32, '#0b4d7a', 'center', 800);
   }
 
   function hitWorld(x, y) {
     var best = null, bestD = 1e9;
     W.WORLDS.forEach(function (w) {
       var d = Math.hypot(x - w.x, y - w.y);
-      if (d < w.r + 16 && d < bestD) { best = w.id; bestD = d; }
+      if (d < radiusOf(w) + 16 && d < bestD) { best = w.id; bestD = d; }
     });
     return best;
   }
@@ -261,6 +286,7 @@ var SA = SA || {};
     drawShip: drawShip,
     drawJumpEvent: drawJumpEvent,
     hitWorld: hitWorld,
-    nebula: nebula
+    nebula: nebula,
+    radiusOf: radiusOf
   };
 })();

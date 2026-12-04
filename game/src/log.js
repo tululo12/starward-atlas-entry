@@ -5,62 +5,64 @@ var SA = SA || {};
 (function () {
   'use strict';
 
-  // One charting note per world, written the first time the rover touches it.
+  // One charting note per world, written the first time the rover touches
+  // it. Notes stay short enough to read at 32px in the surface log panel:
+  // a gold world name, then the find in one breath.
   var CHART_NOTES = {
-    home: 'HOME ANCHORAGE — Wayfarer casts off. The Reef is silent.',
+    home: 'HOME ANCHORAGE — Casts off. The Reef is silent.',
     verdance: 'VERDANCE — Crystal field charted. Green light everywhere.',
-    kestrel: 'KESTREL — Empty wreck, long looted. Someone was here first.',
+    kestrel: 'KESTREL — Empty wreck. Looted long ago.',
     mira: 'MIRA — Shallow seas over a sleeping beacon.',
     pell: 'PELL — Salt flats ring like glass under the wheels.',
-    ondine: 'ONDINE — Thin ice sings at dawn. Crystals below.',
-    halcyon: 'HALCYON — No storms here. A harbour worth remembering.',
+    ondine: 'ONDINE — Singing ice. Crystals below.',
+    halcyon: 'HALCYON — No storms. A calm harbour.',
     tern: 'TERN — Grey storm plains. The wind never quite stops.',
-    lumen: 'LUMEN — Crystal spires catch the sun and throw it back.',
-    sable: 'SABLE — Singing dunes recorded. DATA +8.',
+    lumen: 'LUMEN — Crystal spires. Sunlight thrown back.',
+    sable: 'SABLE — Singing dunes. DATA +8.',
     vesper: 'VESPER — Twilight ruins under a violet sky.',
     cinder: 'CINDER — Ember fields still warm from some old fire.',
-    threnos: 'THRENOS — Bone-white plains. No wind. No sound. Mapped anyway.',
-    emberfall: 'EMBERFALL — Ash falls like slow orange snow.',
+    threnos: 'THRENOS — Bone-white plains. Mapped anyway.',
+    emberfall: 'EMBERFALL — Ash falls like orange snow.',
     aurora: 'AURORA PRIME — Sky-fire above the wreck fields.',
-    lastlight: 'LAST LIGHT — The fifth beacon wakes. Heart Star course plotted.',
-    gloam: 'GLOAM — Living light in the dark. The ground itself glows.'
+    lastlight: 'LAST LIGHT — Fifth beacon wakes. Course plotted.',
+    gloam: 'GLOAM — Living light. The ground glows.'
   };
 
   // Beacon relighting entries, one per beacon world.
   var BEACON_NOTES = {
     mira: 'MIRA — Beacon relit. The Reef answers.',
-    sable: 'SABLE — The dune beacon wakes and hums in tune.',
-    vesper: 'VESPER — Twilight beacon lit. The glyphs point heartward.',
-    aurora: 'AURORA PRIME — Beacon fire joins the aurora. Brighter still.',
-    lastlight: 'LAST LIGHT — The last beacon burns. The Reef is whole.'
+    sable: 'SABLE — Dune beacon wakes. It hums.',
+    vesper: 'VESPER — Beacon lit. Glyphs point heartward.',
+    aurora: 'AURORA PRIME — Beacon fire. Brighter still.',
+    lastlight: 'LAST LIGHT — Last beacon burns. Reef whole.'
   };
 
   // Find-specific entries. Fragments count up in the text so the log itself
   // shows the atlas filling.
   function fragmentNote(worldId, count) {
     var lines = {
-      kestrel: 'KESTREL — A chart shard in the old wreck. FRAGMENT ',
-      mira: 'MIRA — Tide-worn glyphs under the shallows. FRAGMENT ',
-      pell: 'PELL — Salt-carved star map. FRAGMENT ',
-      ondine: 'ONDINE — A shard frozen in singing ice. FRAGMENT ',
-      tern: 'TERN — Storm-scoured marker stone. FRAGMENT ',
-      lumen: 'LUMEN — Light bends through the spire glyphs. FRAGMENT ',
-      sable: 'SABLE — Dune-buried chart stone. FRAGMENT ',
-      vesper: 'VESPER — Ruin glyphs match. FRAGMENT ',
-      cinder: 'CINDER — Ember-glass tablet, still legible. FRAGMENT ',
-      threnos: 'THRENOS — A silent monument holds one shard. FRAGMENT ',
-      emberfall: 'EMBERFALL — Ash-caked chart plate. FRAGMENT ',
-      aurora: 'AURORA PRIME — The sky-fire marks the last shard. FRAGMENT '
+      kestrel: 'KESTREL — Chart shard. FRAGMENT ',
+      mira: 'MIRA — Tide glyphs. FRAGMENT ',
+      pell: 'PELL — Star map. FRAGMENT ',
+      ondine: 'ONDINE — Ice shard. FRAGMENT ',
+      tern: 'TERN — Marker stone. FRAGMENT ',
+      lumen: 'LUMEN — Spire glyphs. FRAGMENT ',
+      sable: 'SABLE — Chart stone. FRAGMENT ',
+      vesper: 'VESPER — Glyphs. FRAGMENT ',
+      cinder: 'CINDER — Ember tablet. FRAGMENT ',
+      threnos: 'THRENOS — Monument shard. FRAGMENT ',
+      emberfall: 'EMBERFALL — Plate. FRAGMENT ',
+      aurora: 'AURORA PRIME — Sky-fire shard. FRAGMENT '
     };
     return (lines[worldId] || 'RUINS — A chart shard recovered. FRAGMENT ') + count + '/12.';
   }
 
   function ruinsDataNote(worldId) {
     var lines = {
-      verdance: 'VERDANCE — Moss-grown survey stones. DATA +8.',
-      halcyon: 'HALCYON — A calm harbour log, centuries old. DATA +8.',
-      gloam: 'GLOAM — Glow-script on living stone. DATA +8.',
-      lastlight: 'LAST LIGHT — Keepers\u2019 records by the beacon. DATA +8.'
+      verdance: 'VERDANCE — Survey stones. DATA +8.',
+      halcyon: 'HALCYON — Harbour log. DATA +8.',
+      gloam: 'GLOAM — Glow-script. DATA +8.',
+      lastlight: 'LAST LIGHT — Keepers’ records. DATA +8.'
     };
     return lines[worldId] || 'RUINS — Survey records recovered. DATA +8.';
   }

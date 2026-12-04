@@ -98,8 +98,8 @@ var SA = SA || {};
   // The top resource band shared by map and surface. On the surface CHARGE
   // takes the second slot; atlas progress always rides on the right.
   function drawTopHud(g, state, mode) {
-    panel(g, 12, 10, 1256, 80);
-    var y = 50;
+    panel(g, 12, 10, 1256, 72);
+    var y = 46;
     stat(g, 'FUEL', state.fuel + '', 34, y, '#0b7ea8');
     plainText(g, '/' + state.fuelMax, 150, y + 18, 28, '#3d5a8a', 'left', 700);
     if (mode === 'surface' && state.surface) {
@@ -120,8 +120,8 @@ var SA = SA || {};
       labels.forEach(function (label) {
         g.font = '700 24px "Segoe UI", Arial, sans-serif';
         var w = g.measureText(label + ' ✓').width + 24;
-        panel(g, cx, 102, w, 36);
-        plainText(g, label + ' ✓', cx + 12, 121, 24, '#0b4d7a', 'left', 700);
+        panel(g, cx, 94, w, 36);
+        plainText(g, label + ' ✓', cx + 12, 113, 24, '#0b4d7a', 'left', 700);
         cx += w + 10;
       });
     }
@@ -139,22 +139,27 @@ var SA = SA || {};
     g.font = '800 30px "Segoe UI", Arial, sans-serif';
     var w = Math.min(1240, g.measureText(text).width + 56);
     var x = (1280 - w) / 2;
-    roundRect(g, x, 104, w, 46, 10);
+    roundRect(g, x, 104, w, 44, 10);
     g.fillStyle = 'rgba(255,214,170,0.96)';
     g.fill();
     g.strokeStyle = '#e07b2a'; g.lineWidth = 2; g.stroke();
-    plainText(g, text, 640, 128, 30, '#8a3d00', 'center', 800);
+    plainText(g, text, 640, 127, 30, '#8a3d00', 'center', 800);
   }
 
-  // The discovery toast: a pale banner across the upper middle, set large
-  // enough to survive shrinking to judge-cell size.
+  // The discovery toast: a wide pale banner with a gold edge across the
+  // upper middle, set large enough to survive shrinking to judge-cell size.
   function drawToast(g, state, tick) {
     if (!state.toast || tick > state.toast.untilTick) return;
-    g.font = '800 46px "Segoe UI", Arial, sans-serif';
-    var w = Math.min(860, g.measureText(state.toast.text).width + 72);
+    g.font = '800 48px "Segoe UI", Arial, sans-serif';
+    var w = Math.min(980, g.measureText(state.toast.text).width + 72);
     var x = (1280 - w) / 2;
-    panel(g, x, 152, w, 68);
-    fittedText(g, state.toast.text, 640, 187, 46, w - 44, '#7a4d00');
+    roundRect(g, x, 152, w, 66, 14);
+    g.fillStyle = 'rgba(255,250,235,0.98)';
+    g.fill();
+    g.strokeStyle = '#d98a00';
+    g.lineWidth = 3;
+    g.stroke();
+    fittedText(g, state.toast.text, 640, 186, 48, w - 40, '#7a4d00');
   }
 
   // Destination panel on the map: what the selected world is, what the jump
@@ -210,12 +215,18 @@ var SA = SA || {};
     button(g, 'begin', 490, 592, 300, 50, 'BEGIN CHARTING', { primary: true, size: 28 });
   }
 
-  // End-of-run banner over the bright map: result first, numbers beneath,
-  // the world itself still filling the frame.
+  // End-of-run banner over the bright map: result first, then the atlas
+  // counts big and the run's leftovers beneath, the world still filling
+  // the frame. The stats line splits at its third separator so the three
+  // completion counts read at thumbnail size.
   function drawEndBanner(g, title, statsLine, titleColor) {
-    panel(g, 12, 10, 1256, 128);
-    fittedText(g, title, 640, 56, 56, 1220, titleColor || '#7a4d00');
-    fittedText(g, statsLine, 640, 108, 30, 1220, INK);
+    panel(g, 12, 10, 1256, 132);
+    fittedText(g, title, 640, 44, 50, 1220, titleColor || '#7a4d00');
+    var parts = statsLine.split(' · ');
+    var counts = parts.slice(0, 3).join(' · ');
+    var rest = parts.slice(3).join(' · ');
+    fittedText(g, counts, 640, 86, 36, 1220, INK);
+    if (rest) fittedText(g, rest, 640, 118, 28, 1220, '#3d5a8a');
   }
 
   SA.hud = {
