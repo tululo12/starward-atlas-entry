@@ -29,8 +29,9 @@ var SA = SA || {};
     state.beacons = ids.length;
   }
 
-  // Preset 1 — cover: mid-run chart. The Wayfarer rides at Vesper, Sable is
-  // the selected jump, and nine worlds are already inked into the atlas.
+  // Preset 1 — cover: mid-run chart. The Wayfarer rides large at Vesper,
+  // Sable is the selected jump (chevrons on the lane, storm risk and
+  // beacon reward in the panel), and nine worlds are inked into the atlas.
   function buildCover() {
     var state = baseRun();
     markMapped(state, ['verdance', 'kestrel', 'mira', 'pell', 'ondine', 'tern', 'lumen', 'sable', 'vesper']);
@@ -101,7 +102,10 @@ var SA = SA || {};
   }
 
   // Preset 3 — discovery and danger: the Vesper ruins give up the seventh
-  // fragment while a dust storm closes in on a battered hull.
+  // fragment while a dust storm closes in on a battered hull. Every site
+  // type the surface can hold is on stage and revealed — ruins, beacon,
+  // crystal field, wreck and an erupting geyser — spaced so no two labels
+  // print over each other.
   function buildDiscovery() {
     var state = baseRun();
     markMapped(state, ['verdance', 'kestrel', 'mira', 'pell', 'ondine', 'sable', 'vesper']);
@@ -119,11 +123,11 @@ var SA = SA || {};
       floaters: [{ text: 'FRAGMENT 7/12', color: '#d98a00', age: 12, x: 9, y: 8 }],
       storm: { x: 5, y: 6, phase: 0 },
       sites: [
-        site('ruins', 13, 7, { done: true }),
-        site('beacon', 13, 5, {}),
+        site('ruins', 13, 10, { done: true }),
+        site('beacon', 11, 6, {}),
         site('crystal', 6, 12, {}),
-        site('wreck', 14, 12, { amount: 12 }),
-        site('geyser', 15, 13, { revealed: false })
+        site('wreck', 14, 13, { amount: 12 }),
+        site('geyser', 10, 13, {})
       ]
     });
     state.log = [];

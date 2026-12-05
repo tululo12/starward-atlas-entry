@@ -162,35 +162,51 @@ var SA = SA || {};
     fittedText(g, state.toast.text, 640, 186, 48, w - 40, '#7a4d00');
   }
 
+  // What a world offers the captain who goes there — the reward half of
+  // the route decision, shown beside its price and its risk.
+  function kindReward(sel) {
+    if (sel.kind === 'crystal') return 'CRYSTAL FIELDS BELOW';
+    if (sel.kind === 'wreck') return 'WRECK SALVAGE BELOW';
+    if (sel.kind === 'ruins') return sel.fragment ? 'RUINS — FRAGMENT BELOW' : 'RUINS BELOW';
+    if (sel.kind === 'beacon') return 'BEACON — 10 ALLOY';
+    if (sel.kind === 'mixed') return 'MIXED FINDS BELOW';
+    if (sel.kind === 'heart') return 'THE FINAL JUMP';
+    return 'HOME PORT';
+  }
+
   // Destination panel on the map: what the selected world is, what the jump
-  // costs, and the actions that make sense from here.
+  // costs, what the lane risks, what waits below — and the actions that
+  // make sense from here. Price, risk and reward together are the decision.
   function drawDestinationPanel(g, state) {
     var sel = SA.worlds.worldById(state.selected);
     var rec = state.worlds[sel.id];
-    var x = 940, y = 452, w = 328, h = 252;
+    var x = 940, y = 440, w = 328, h = 264;
     panel(g, x, y, w, h);
-    plainText(g, sel.name, x + 18, y + 28, 34, INK, 'left', 800);
-    plainText(g, SA.worlds.ringName(sel.ring) + ' · ' + sel.danger, x + 18, y + 56, 22, '#3d5a8a', 'left', 700);
+    plainText(g, sel.name, x + 18, y + 26, 34, INK, 'left', 800);
+    var risk = sel.danger === 'SAFE' ? 'SAFE LANE' :
+      sel.danger === 'PERILOUS' ? 'STORM 45%' : 'STORM 25%';
+    plainText(g, SA.worlds.ringName(sel.ring) + ' · ' + risk, x + 18, y + 52, 22, '#3d5a8a', 'left', 700);
     plainText(g, (sel.beacon ? 'BEACON SITE · ' : '') + (rec.mapped ? 'MAPPED' : rec.scanned ? 'SCANNED' : 'UNSCANNED'),
-      x + 18, y + 78, 22, '#3d5a8a', 'left', 700);
+      x + 18, y + 74, 22, '#3d5a8a', 'left', 700);
+    plainText(g, kindReward(sel), x + 18, y + 96, 21, GOLD, 'left', 800);
     var cost = SA.resources.jumpCost(state, state.at, sel.id);
     if (state.selected === state.at) {
-      plainText(g, 'YOU ARE HERE — LAND TO EXPLORE', x + 18, y + 106, 24, '#0b4d7a', 'left', 800);
+      plainText(g, 'YOU ARE HERE — LAND TO EXPLORE', x + 18, y + 122, 24, '#0b4d7a', 'left', 800);
     } else if (cost !== null) {
-      plainText(g, 'JUMP — ' + cost + ' FUEL', x + 18, y + 106, 30, '#0b4d7a', 'left', 800);
-      plainText(g, 'FUEL ' + state.fuel + ' → ' + (state.fuel - cost), x + 18, y + 130, 25, '#3d5a8a', 'left', 700);
+      plainText(g, 'JUMP — ' + cost + ' FUEL', x + 18, y + 122, 30, '#0b4d7a', 'left', 800);
+      plainText(g, 'FUEL ' + state.fuel + ' → ' + (state.fuel - cost), x + 18, y + 146, 25, '#3d5a8a', 'left', 700);
     } else {
-      plainText(g, 'NO DIRECT LANE — ROUTE VIA NEIGHBOURS', x + 18, y + 106, 22, '#8a3d00', 'left', 700);
+      plainText(g, 'NO DIRECT LANE — ROUTE VIA NEIGHBOURS', x + 18, y + 122, 22, '#8a3d00', 'left', 700);
     }
-    var by = y + 148;
+    var by = y + 164;
     if (state.selected === state.at) {
       button(g, 'land', x + 18, by, 142, 46, 'LAND', { primary: true, size: 26 });
     } else {
       button(g, 'jump', x + 18, by, 142, 46, 'JUMP', { primary: true, size: 26, disabled: cost === null || state.fuel < cost });
     }
     button(g, 'farscan', x + 168, by, 142, 46, 'SCAN 2 FUEL', { size: 22, disabled: rec.scanned || cost === null });
-    button(g, 'repair', x + 18, by + 54, 142, 46, 'REPAIR', { size: 26, disabled: state.alloy <= 0 || state.hull >= 100 });
-    button(g, 'land2', x + 168, by + 54, 142, 46, 'LAND HERE', { size: 22, disabled: state.selected !== state.at });
+    button(g, 'repair', x + 18, by + 52, 142, 46, 'REPAIR', { size: 26, disabled: state.alloy <= 0 || state.hull >= 100 });
+    button(g, 'land2', x + 168, by + 52, 142, 46, 'LAND HERE', { size: 22, disabled: state.selected !== state.at });
   }
 
   // Bottom action row on the map.
@@ -198,7 +214,7 @@ var SA = SA || {};
     button(g, 'upgrade', 16, 652, 190, 54, 'UPGRADE', { size: 28 });
     button(g, 'atlas', 216, 652, 160, 54, 'ATLAS', { size: 28 });
     button(g, 'log', 386, 652, 140, 54, 'LOG', { size: 28 });
-    haloText(g, 'Click a world · JUMP · LAND', 548, 700, 24, '#16264d', 'left');
+    haloText(g, 'Click a world · JUMP · LAND', 548, 706, 24, '#16264d', 'left');
   }
 
   // Title screen: the living map behind a slim title band and the mission.

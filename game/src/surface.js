@@ -291,20 +291,28 @@ var SA = SA || {};
       return;
     }
     if (site.type === 'crystal') {
-      var glow = g.createRadialGradient(c.x, c.y, 2, c.x, c.y, 44);
-      glow.addColorStop(0, site.done ? 'rgba(160,180,200,0.25)' : 'rgba(120,240,255,0.55)');
+      var glow = g.createRadialGradient(c.x, c.y, 2, c.x, c.y, 72);
+      glow.addColorStop(0, site.done ? 'rgba(160,180,200,0.25)' : 'rgba(120,240,255,0.6)');
       glow.addColorStop(1, 'rgba(120,240,255,0)');
       g.fillStyle = glow;
-      g.beginPath(); g.arc(c.x, c.y, 44, 0, Math.PI * 2); g.fill();
-      var shards = [[-14, 8, 26], [0, -6, 38], [14, 8, 24], [-6, 10, 18], [8, 12, 16]];
+      g.beginPath(); g.arc(c.x, c.y, 72, 0, Math.PI * 2); g.fill();
+      var shards = [[-24, 12, 42], [0, -10, 62], [24, 12, 38], [-10, 16, 28], [13, 18, 24], [-32, 16, 22], [33, 18, 20]];
       shards.forEach(function (s, i) {
-        g.fillStyle = site.done ? '#9fb4c4' : (i % 2 ? '#4dd8f0' : '#8ff2ff');
+        g.fillStyle = site.done ? '#9fb4c4' : (i % 2 ? '#35c8ec' : '#8ff2ff');
         g.beginPath();
-        g.moveTo(c.x + s[0] - 7, c.y + s[1] + 8);
-        g.lineTo(c.x + s[0], c.y + s[1] - s[2] + 8);
-        g.lineTo(c.x + s[0] + 7, c.y + s[1] + 8);
+        g.moveTo(c.x + s[0] - 10, c.y + s[1] + 12);
+        g.lineTo(c.x + s[0], c.y + s[1] - s[2] + 12);
+        g.lineTo(c.x + s[0] + 10, c.y + s[1] + 12);
         g.closePath(); g.fill();
-        g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 1.5; g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 2; g.stroke();
+        if (!site.done) {
+          g.fillStyle = 'rgba(255,255,255,0.75)';
+          g.beginPath();
+          g.moveTo(c.x + s[0], c.y + s[1] - s[2] + 12);
+          g.lineTo(c.x + s[0] + 5, c.y + s[1] + 12);
+          g.lineTo(c.x + s[0] - 2, c.y + s[1] + 12);
+          g.closePath(); g.fill();
+        }
       });
       var yld = SA.upgrades.crystalYield(state, world.ring);
       if (site.done) {
@@ -313,60 +321,102 @@ var SA = SA || {};
         SA.hud.haloText(g, 'CRYSTAL FIELD +' + yld + ' FUEL', c.x, c.y - 36, 30, '#0b4d7a');
       }
     } else if (site.type === 'wreck') {
-      g.save(); g.translate(c.x, c.y); g.rotate(-0.18);
+      g.save(); g.translate(c.x, c.y); g.rotate(-0.18); g.scale(1.55, 1.55);
       g.fillStyle = site.done ? '#b8a894' : '#e07b2a';
       g.beginPath();
       g.moveTo(-30, 10); g.lineTo(-12, -12); g.lineTo(18, -8); g.lineTo(30, 8); g.lineTo(10, 14); g.lineTo(-16, 14);
       g.closePath(); g.fill();
+      g.strokeStyle = '#8a4d1d'; g.lineWidth = 2; g.stroke();
       g.fillStyle = '#ffd98a'; g.fillRect(-18, 2, 34, 5);
       g.fillStyle = '#7a4d2a'; g.beginPath(); g.arc(2, -4, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#cfe8ff'; g.beginPath(); g.ellipse(12, -3, 6, 3.5, -0.2, 0, Math.PI * 2); g.fill();
       g.restore();
-      SA.hud.haloText(g, site.done ? 'ALLOY WRECK — SALVAGED' : 'ALLOY WRECK', c.x, c.y - 32, 30, '#8a4d00');
+      SA.hud.haloText(g, site.done ? 'ALLOY WRECK — SALVAGED' : 'ALLOY WRECK', c.x, c.y - 44, 30, '#8a4d00');
     } else if (site.type === 'ruins') {
+      // A ruin you can see across the cell: tall pillars, a lintel arch,
+      // glyphs burning gold, and — while its fragment waits — the
+      // fragment crystal hovering above the arch.
+      g.fillStyle = 'rgba(20,40,80,0.18)';
+      g.beginPath(); g.ellipse(c.x, c.y + 30, 86, 14, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#e8ddc4';
-      [[-26, 30], [-8, 46], [10, 36], [26, 22]].forEach(function (p) {
-        g.fillRect(c.x + p[0] - 6, c.y + 16 - p[1], 12, p[1]);
-        g.strokeStyle = '#a08c5a'; g.lineWidth = 1.5;
-        g.strokeRect(c.x + p[0] - 6, c.y + 16 - p[1], 12, p[1]);
+      [[-52, 62], [-18, 92], [16, 74], [50, 46]].forEach(function (p) {
+        g.fillRect(c.x + p[0] - 10, c.y + 28 - p[1], 20, p[1]);
+        g.strokeStyle = '#a08c5a'; g.lineWidth = 2;
+        g.strokeRect(c.x + p[0] - 10, c.y + 28 - p[1], 20, p[1]);
+        g.fillStyle = '#f4ecd8';
+        g.fillRect(c.x + p[0] - 10, c.y + 28 - p[1], 7, p[1]);
+        g.fillStyle = '#e8ddc4';
       });
       g.fillStyle = '#d8c9a3';
-      g.fillRect(c.x - 34, c.y - 36, 70, 9);
+      g.fillRect(c.x - 68, c.y - 72, 138, 14);
+      g.strokeStyle = '#a08c5a'; g.lineWidth = 2;
+      g.strokeRect(c.x - 68, c.y - 72, 138, 14);
       // Glyphs glow until the fragment is taken.
       g.fillStyle = site.done ? '#a08c5a' : '#ffb84d';
-      for (var i = 0; i < 4; i++) {
-        var gx = c.x - 20 + i * 13;
-        g.fillRect(gx, c.y - 12 + (i % 2) * 7, 6, 11);
+      for (var i = 0; i < 5; i++) {
+        var gx = c.x - 38 + i * 20;
+        g.fillRect(gx, c.y - 34 + (i % 2) * 10, 9, 18);
       }
-      SA.hud.haloText(g, site.done ? 'RUINS — CHARTED' : 'ANCIENT RUINS', c.x, c.y - 56, 30, '#7a4d00');
+      if (!site.done) {
+        var fg = g.createRadialGradient(c.x, c.y - 92, 2, c.x, c.y - 92, 34);
+        fg.addColorStop(0, 'rgba(255,200,80,0.7)');
+        fg.addColorStop(1, 'rgba(255,200,80,0)');
+        g.fillStyle = fg;
+        g.beginPath(); g.arc(c.x, c.y - 92, 34, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffb84d';
+        g.beginPath();
+        g.moveTo(c.x, c.y - 106); g.lineTo(c.x + 10, c.y - 92);
+        g.lineTo(c.x, c.y - 78); g.lineTo(c.x - 10, c.y - 92);
+        g.closePath(); g.fill();
+      }
+      SA.hud.haloText(g, site.done ? 'RUINS — CHARTED' : 'ANCIENT RUINS', c.x, c.y - 92, 30, '#7a4d00');
     } else if (site.type === 'geyser') {
+      // An erupting vent: mineral cone, a tall steam plume and spray, so
+      // the geyser system is visible wherever its site is revealed.
       g.fillStyle = '#c9b8a3';
       g.beginPath();
-      g.moveTo(c.x - 20, c.y + 12); g.lineTo(c.x - 6, c.y - 8); g.lineTo(c.x + 6, c.y - 8); g.lineTo(c.x + 20, c.y + 12);
+      g.moveTo(c.x - 34, c.y + 20); g.lineTo(c.x - 10, c.y - 14); g.lineTo(c.x + 10, c.y - 14); g.lineTo(c.x + 34, c.y + 20);
       g.closePath(); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.75)';
-      for (var p = 0; p < 3; p++) {
-        var ph = (tick / 14 + p * 1.7) % 3;
+      g.strokeStyle = '#a08c7a'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#8ff2ff';
+      g.beginPath(); g.ellipse(c.x, c.y - 12, 12, 5, 0, 0, Math.PI * 2); g.fill();
+      for (var p = 0; p < 7; p++) {
+        var ph = (tick / 12 + p * 1.1) % 6;
+        g.fillStyle = 'rgba(205,245,255,' + (0.92 - ph * 0.12) + ')';
         g.beginPath();
-        g.arc(c.x + Math.sin(tick / 10 + p) * 3, c.y - 14 - ph * 10, 5 + ph * 2.5, 0, Math.PI * 2);
+        g.arc(c.x + Math.sin(tick / 9 + p * 1.6) * 6, c.y - 24 - ph * 16, 8 + ph * 3.6, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = 'rgba(120,200,240,0.5)';
+        g.lineWidth = 1.5;
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(140,230,255,0.8)';
+      for (var sp = 0; sp < 5; sp++) {
+        var sa = -0.9 + sp * 0.45;
+        g.beginPath();
+        g.arc(c.x + Math.sin(sa) * 30, c.y - 26 - Math.cos(sa) * 16, 3.4, 0, Math.PI * 2);
         g.fill();
       }
-      SA.hud.haloText(g, 'GEYSER', c.x, c.y - 36, 30, '#5b3fd4');
+      SA.hud.haloText(g, 'GEYSER', c.x, c.y + 46, 30, '#5b3fd4');
     } else if (site.type === 'beacon') {
       var lit = state.worlds[world.id].beaconLit;
-      if (lit) {
-        var beam = g.createLinearGradient(c.x, c.y - 120, c.x, c.y);
-        beam.addColorStop(0, 'rgba(255,220,120,0)');
-        beam.addColorStop(1, 'rgba(255,220,120,0.65)');
-        g.fillStyle = beam;
-        g.fillRect(c.x - 7, c.y - 120, 14, 120);
-      }
+      // A sleeping beacon still breathes a faint beam; a lit one throws
+      // a bright column skyward. Either way the tower reads from afar.
+      var beam = g.createLinearGradient(c.x, c.y - 150, c.x, c.y);
+      beam.addColorStop(0, 'rgba(255,220,120,0)');
+      beam.addColorStop(1, lit ? 'rgba(255,220,120,0.7)' : 'rgba(255,220,120,0.3)');
+      g.fillStyle = beam;
+      g.fillRect(c.x - 8, c.y - 150, 16, 150);
       g.fillStyle = '#eef6ff';
-      g.fillRect(c.x - 5, c.y - 34, 10, 46);
-      g.fillStyle = lit ? '#ffb84d' : '#9fb4c4';
-      g.beginPath(); g.arc(c.x, c.y - 40, 9, 0, Math.PI * 2); g.fill();
+      g.fillRect(c.x - 7, c.y - 52, 14, 66);
       g.strokeStyle = '#5a7aa8'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(c.x - 16, c.y + 12); g.lineTo(c.x, c.y - 12); g.lineTo(c.x + 16, c.y + 12); g.stroke();
-      SA.hud.haloText(g, lit ? 'BEACON LIT' : 'BEACON — 10 ALLOY', c.x, c.y - 64, 30, '#7a4d00');
+      g.strokeRect(c.x - 7, c.y - 52, 14, 66);
+      g.fillStyle = lit ? '#ffb84d' : '#c8d8ea';
+      g.beginPath(); g.arc(c.x, c.y - 62, 13, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#7a4d00'; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = '#5a7aa8'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(c.x - 24, c.y + 16); g.lineTo(c.x, c.y - 18); g.lineTo(c.x + 24, c.y + 16); g.stroke();
+      SA.hud.haloText(g, lit ? 'BEACON LIT' : 'BEACON — 10 ALLOY', c.x, c.y - 92, 30, '#7a4d00');
     }
   }
 
@@ -374,8 +424,15 @@ var SA = SA || {};
     var c = tileCenter(visit.rover.px, visit.rover.py);
     var dir = visit.rover.dir;
     g.fillStyle = 'rgba(20,40,80,0.25)';
-    g.beginPath(); g.ellipse(c.x, c.y + 20, 44, 10, 0, 0, Math.PI * 2); g.fill();
-    g.save(); g.translate(c.x, c.y); g.scale(dir * 1.25, 1.25);
+    g.beginPath(); g.ellipse(c.x, c.y + 32, 72, 15, 0, 0, Math.PI * 2); g.fill();
+    // Dust kicked up behind the wheels: the rover is driving, not parked.
+    for (var dp = 0; dp < 4; dp++) {
+      g.fillStyle = 'rgba(255,240,210,' + (0.5 - dp * 0.1) + ')';
+      g.beginPath();
+      g.ellipse(c.x - dir * (58 + dp * 17), c.y + 24 - dp * 4, 11 - dp * 1.6, 7 - dp, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.save(); g.translate(c.x, c.y); g.scale(dir * 2.1, 2.1);
     // Wheels.
     g.fillStyle = '#33415e';
     [-24, -8, 8, 24].forEach(function (wx) {
@@ -416,12 +473,38 @@ var SA = SA || {};
     var speck = SA.rng.streamRng(state.seed, 'speckle-' + world.id);
     var speckles = [];
     for (var si = 0; si < 240; si++) speckles.push([speck.range(GX, GX + 1232), speck.range(GY, GY + 492), speck.range(1, 3)]);
-    for (var y = 0; y < GRID_H; y++) {
-      for (var x = 0; x < GRID_W; x++) {
-        g.fillStyle = (x + y) % 2 ? world.ground : world.ground2;
-        g.fillRect(GX + x * TW, GY + y * TH, TW - 1.5, TH - 1.5);
-      }
+    // The ground is a place, not a board: one base tone washed with large
+    // seeded dune patches in the world's two ground colours, a whisper of
+    // tile grid for driving readability, and soft strata bands so the
+    // surface reads as terrain at any size.
+    g.fillStyle = world.ground2;
+    g.fillRect(GX, GY, 1232, 492);
+    var dune = SA.rng.streamRng(state.seed, 'dunes-' + world.id);
+    // Patch tones stay saturated — the world's own colour leads, ground
+    // and sky wash in smaller shares — so the terrain glows with the
+    // world's hue instead of washing out to pastel.
+    var tones = [world.color, world.color, world.ground, world.sky];
+    for (var di = 0; di < 38; di++) {
+      var ddx = GX + dune.range(0, 1232), ddy = GY + dune.range(0, 492);
+      var dr = dune.range(90, 260);
+      var dgrad = g.createRadialGradient(ddx, ddy, 0, ddx, ddy, dr);
+      var tone = tones[di % tones.length];
+      dgrad.addColorStop(0, tone + 'd4');
+      dgrad.addColorStop(1, tone + '00');
+      g.fillStyle = dgrad;
+      g.beginPath(); g.ellipse(ddx, ddy, dr, dr * 0.55, 0, 0, Math.PI * 2); g.fill();
     }
+    g.strokeStyle = 'rgba(255,255,255,0.20)';
+    g.lineWidth = 1.5;
+    for (var gx2 = 1; gx2 < GRID_W; gx2++) {
+      g.beginPath(); g.moveTo(GX + gx2 * TW, GY); g.lineTo(GX + gx2 * TW, GY + 492); g.stroke();
+    }
+    for (var gy2 = 1; gy2 < GRID_H; gy2++) {
+      g.beginPath(); g.moveTo(GX, GY + gy2 * TH); g.lineTo(GX + 1232, GY + gy2 * TH); g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.28)';
+    g.lineWidth = 2.5;
+    g.strokeRect(GX + 1, GY + 1, 1230, 490);
     g.fillStyle = 'rgba(255,255,255,0.35)';
     speckles.forEach(function (s) {
       g.beginPath(); g.arc(s[0], s[1], s[2], 0, Math.PI * 2); g.fill();
@@ -453,12 +536,17 @@ var SA = SA || {};
       g.fillStyle = 'rgba(51,65,94,' + (0.16 + 0.3 * (i / Math.max(1, visit.trail.length))) + ')';
       g.beginPath(); g.ellipse(c.x, c.y + 6, 13, 5, 0, 0, Math.PI * 2); g.fill();
     });
-    // Scanner reach ring around the rover.
+    // Scanner reach around the rover: a firm outer ring at full radius
+    // and a brighter pulse ring inside it, so the scan visibly answers.
     var rc = tileCenter(visit.rover.px, visit.rover.py);
     var radius = SA.upgrades.scanRadius(state);
-    g.strokeStyle = 'rgba(47,212,196,0.4)';
-    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(20,180,165,0.55)';
+    g.lineWidth = 4;
     g.beginPath(); g.ellipse(rc.x, rc.y, radius * TW, radius * TH, 0, 0, Math.PI * 2); g.stroke();
+    var pulseR = 0.55 + 0.2 * Math.sin(tick / 10);
+    g.strokeStyle = 'rgba(47,212,196,0.75)';
+    g.lineWidth = 3;
+    g.beginPath(); g.ellipse(rc.x, rc.y, radius * TW * pulseR, radius * TH * pulseR, 0, 0, Math.PI * 2); g.stroke();
     // Lander pad and ship.
     var lc = tileCenter(LANDER.x, LANDER.y);
     g.strokeStyle = '#ffffff'; g.lineWidth = 3;
@@ -466,32 +554,35 @@ var SA = SA || {};
     SA.starmap.drawShip(g, lc.x, lc.y - 12, 0.9, tick);
     SA.hud.haloText(g, 'LANDER', lc.x, lc.y - 46, 30, '#0b4d7a');
     surface.sites.forEach(function (s) { drawSite(g, state, s, tick); });
-    // Dust storm: a bright swirling cell, never a dark one.
+    // Dust storm: a bright swirling cell, never a dark one — big enough
+    // that the threat registers before its label is even read.
     if (surface.storm) {
       var sc = tileCenter(surface.storm.x, surface.storm.y);
-      g.fillStyle = 'rgba(255,214,150,0.4)';
-      g.beginPath(); g.ellipse(sc.x, sc.y, TW * 1.6, TH * 1.6, 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(224,123,42,0.75)';
-      g.lineWidth = 4;
-      for (var a = 0; a < 3; a++) {
+      g.fillStyle = 'rgba(255,214,150,0.45)';
+      g.beginPath(); g.ellipse(sc.x, sc.y, TW * 2.1, TH * 2.1, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(224,123,42,0.8)';
+      g.lineWidth = 5;
+      for (var a = 0; a < 4; a++) {
         g.beginPath();
-        g.arc(sc.x, sc.y, 14 + a * 13, tick / 8 + a, tick / 8 + a + 3.6);
+        g.arc(sc.x, sc.y, 16 + a * 17, tick / 8 + a, tick / 8 + a + 3.6);
         g.stroke();
       }
-      SA.hud.haloText(g, 'DUST STORM', sc.x, sc.y - TH * 1.9, 30, '#8a3d00');
+      SA.hud.haloText(g, 'DUST STORM', sc.x, sc.y - TH * 2.5, 32, '#8a3d00');
     }
     drawRover(g, visit, tick);
-    // Floating harvest numbers.
+    // Floating harvest numbers, lifted clear of site labels so the find
+    // and the place it came from never print over each other.
     visit.floaters.forEach(function (f) {
       var c = tileCenter(f.x, f.y);
-      SA.hud.haloText(g, f.text, c.x, c.y - 40 - f.age * 0.5, 40, f.color);
+      SA.hud.haloText(g, f.text, c.x - 60, c.y - 84 - f.age * 0.5, 40, f.color);
     });
-    // Bottom bar: world name, actions, controls hint.
+    // Bottom bar: world name, actions, controls hint. Buttons are wide
+    // enough that their labels sit inside their own borders.
     SA.hud.plainText(g, world.name + ' — ' + W.ringName(world.ring) + ' · ' + world.danger,
-      24, 676, 28, '#16264d', 'left', 800);
-    SA.hud.button(g, 'scan', 540, 658, 210, 46, 'SCAN — 2 CHARGE', { primary: true, size: 24 });
-    SA.hud.button(g, 'liftoff', 758, 658, 210, 46, 'LIFT OFF — 3 FUEL', { size: 24 });
-    SA.hud.button(g, 'recall', 976, 658, 210, 46, 'RECALL — 2 FUEL', { size: 24 });
+      24, 676, 26, '#16264d', 'left', 800);
+    SA.hud.button(g, 'scan', 532, 658, 228, 46, 'SCAN — 2 CHARGE', { primary: true, size: 23 });
+    SA.hud.button(g, 'liftoff', 768, 658, 228, 46, 'LIFT OFF — 3 FUEL', { size: 23 });
+    SA.hud.button(g, 'recall', 1004, 658, 228, 46, 'RECALL — 2 FUEL', { size: 23 });
     SA.hud.plainText(g, 'WASD / Arrows — drive · SPACE — scan',
       24, 712, 22, '#16264d', 'left', 700);
     if (visit.showLog) drawSurfaceLog(g, state);

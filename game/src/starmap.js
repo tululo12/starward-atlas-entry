@@ -15,14 +15,14 @@ var SA = SA || {};
     c.width = 1280; c.height = 720;
     var g = c.getContext('2d');
     var base = g.createLinearGradient(0, 0, 1280, 720);
-    base.addColorStop(0, '#5a8ef0');
-    base.addColorStop(0.45, '#7a68e8');
-    base.addColorStop(1, '#9a6ad4');
+    base.addColorStop(0, '#6396f2');
+    base.addColorStop(0.45, '#7d6ce8');
+    base.addColorStop(1, '#a272d8');
     g.fillStyle = base;
     g.fillRect(0, 0, 1280, 720);
     var rng = SA.rng.streamRng(seed, 'nebula');
-    var tints = ['#6fe9da', '#ffa4c2', '#ac96ff', '#74c4ff', '#ffd98a', '#84eebd'];
-    for (var i = 0; i < 30; i++) {
+    var tints = ['#5ce4d2', '#ff97b6', '#a184ff', '#5fb8ff', '#ffd173', '#72e8ab'];
+    for (var i = 0; i < 32; i++) {
       var x = rng.range(-80, 1360), y = rng.range(-40, 760);
       var r = rng.range(90, 300);
       var grad = g.createRadialGradient(x, y, 0, x, y, r);
@@ -100,19 +100,24 @@ var SA = SA || {};
     if (w.id === 'heart') drawHeartStar(g, state, w, tick);
     // Name beside the world, flipped above it where the frame edge or the
     // destination panel would swallow it; unscanned worlds keep their mystery.
+    // Per-world labelDx/labelDy nudges keep crowded neighbours (the lower
+    // chart cluster) from printing over each other.
     var label = w.id === 'heart' ? '' : (known ? w.name : '? ? ?');
     var nameAbove = false;
+    var dx = w.labelDx || 0, dy = w.labelDy || 0;
     if (label) {
       var side = w.label || 'below';
       nameAbove = side === 'above';
       if (side === 'left') {
-        SA.hud.haloText(g, label, w.x - r - 10, w.y, 34, '#16264d', 'right');
+        SA.hud.haloText(g, label, w.x - r - 10 + dx, w.y + dy, 34, '#16264d', 'right');
+      } else if (side === 'right') {
+        SA.hud.haloText(g, label, w.x + r + 10 + dx, w.y + dy, 34, '#16264d', 'left');
       } else {
-        SA.hud.haloText(g, label, w.x, nameAbove ? w.y - r - 24 : w.y + r + 24, 34, '#16264d');
+        SA.hud.haloText(g, label, w.x + dx, (nameAbove ? w.y - r - 24 : w.y + r + 24) + dy, 34, '#16264d');
       }
     }
     if (rec.beaconLit && state.at !== w.id) {
-      SA.hud.haloText(g, 'BEACON LIT', w.x, nameAbove ? w.y - r - 60 : w.y - r - 18, 26, '#b35c00');
+      SA.hud.haloText(g, 'BEACON LIT', w.x + dx, nameAbove ? w.y - r - 60 + dy : w.y - r - 18, 26, '#b35c00');
     }
   }
 
@@ -122,24 +127,33 @@ var SA = SA || {};
     var lit = SA.resources.heartUnlocked(state) || state.outcome === 'win';
     var pulse = 1 + Math.sin(tick / 18) * 0.06;
     if (lit) {
-      var halo = g.createRadialGradient(w.x, w.y, 10, w.x, w.y, 150 * pulse);
+      // The lit Heart Star is the climax of the whole chart: a wide gold
+      // halo, a bright core disc larger than any world, and long rays.
+      var halo = g.createRadialGradient(w.x, w.y, 10, w.x, w.y, 190 * pulse);
       halo.addColorStop(0, 'rgba(255,230,150,0.95)');
       halo.addColorStop(0.5, 'rgba(255,190,80,0.5)');
       halo.addColorStop(1, 'rgba(255,190,80,0)');
       g.fillStyle = halo;
-      g.beginPath(); g.arc(w.x, w.y, 150 * pulse, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(255,220,120,0.8)';
-      g.lineWidth = 4;
-      for (var i = 0; i < 8; i++) {
-        var a = (i / 8) * Math.PI * 2 + tick / 240;
+      g.beginPath(); g.arc(w.x, w.y, 190 * pulse, 0, Math.PI * 2); g.fill();
+      var core = g.createRadialGradient(w.x - 12, w.y - 12, 6, w.x, w.y, 46);
+      core.addColorStop(0, '#fffbe8');
+      core.addColorStop(0.55, '#ffe9a3');
+      core.addColorStop(1, '#ffb347');
+      g.fillStyle = core;
+      g.beginPath(); g.arc(w.x, w.y, 46, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,220,120,0.9)';
+      g.lineWidth = 5;
+      for (var i = 0; i < 12; i++) {
+        var a = (i / 12) * Math.PI * 2 + tick / 240;
+        var inner = 52, outer = (i % 2 ? 86 : 116) * pulse;
         g.beginPath();
-        g.moveTo(w.x + Math.cos(a) * 34, w.y + Math.sin(a) * 34);
-        g.lineTo(w.x + Math.cos(a) * 78 * pulse, w.y + Math.sin(a) * 78 * pulse);
+        g.moveTo(w.x + Math.cos(a) * inner, w.y + Math.sin(a) * inner);
+        g.lineTo(w.x + Math.cos(a) * outer, w.y + Math.sin(a) * outer);
         g.stroke();
       }
     }
-    SA.hud.haloText(g, 'HEART STAR', w.x - w.r - 12, w.y - 16, 28, '#7a4d00', 'right');
-    if (!lit) SA.hud.haloText(g, '12 FRAGMENTS + 5 BEACONS', w.x - w.r - 12, w.y + 28, 24, '#7a4d00', 'right');
+    SA.hud.haloText(g, 'HEART STAR', w.x - w.r - 70, w.y - 30, 28, '#7a4d00', 'right');
+    if (!lit) SA.hud.haloText(g, '12 FRAGMENTS + 5 BEACONS', w.x + 14, w.y + 44, 24, '#7a4d00', 'right');
   }
 
   // The Wayfarer: a bright dart with fins, a canopy glint and a drifting
@@ -150,11 +164,19 @@ var SA = SA || {};
     g.scale(scale, scale);
     var bob = Math.sin(tick / 22) * 2;
     g.translate(0, bob);
-    // Engine trail: three fading puffs behind the hull.
-    for (var i = 0; i < 3; i++) {
-      g.fillStyle = 'rgba(140,230,255,' + (0.5 - i * 0.13) + ')';
+    // A soft engine glow lifts the dart off the nebula so the silhouette
+    // reads at thumbnail size; the trail behind it sells the drift.
+    var glow = g.createRadialGradient(0, 0, 4, 0, 0, 44);
+    glow.addColorStop(0, 'rgba(160,235,255,0.55)');
+    glow.addColorStop(1, 'rgba(160,235,255,0)');
+    g.fillStyle = glow;
+    g.beginPath(); g.arc(0, 0, 44, 0, Math.PI * 2); g.fill();
+    // Engine trail: five fading puffs behind the hull, the nearest one
+    // bright enough to read as thrust.
+    for (var i = 0; i < 5; i++) {
+      g.fillStyle = 'rgba(120,225,255,' + (0.62 - i * 0.11) + ')';
       g.beginPath();
-      g.ellipse(-26 - i * 12, 2 + Math.sin(tick / 9 + i) * 2, 9 - i * 2, 5 - i, 0, 0, Math.PI * 2);
+      g.ellipse(-26 - i * 13, 2 + Math.sin(tick / 9 + i) * 2, 11 - i * 1.6, 6 - i * 0.8, 0, 0, Math.PI * 2);
       g.fill();
     }
     // Fins.
@@ -185,52 +207,58 @@ var SA = SA || {};
     if (!state.stormFrom) return;
     var a = W.worldById(state.stormFrom), b = W.worldById(state.at);
     var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    var glow = g.createRadialGradient(mx, my, 4, mx, my, 120);
-    glow.addColorStop(0, 'rgba(255,214,120,0.55)');
-    glow.addColorStop(0.55, 'rgba(255,150,80,0.28)');
+    var glow = g.createRadialGradient(mx, my, 4, mx, my, 170);
+    glow.addColorStop(0, 'rgba(255,214,120,0.6)');
+    glow.addColorStop(0.55, 'rgba(255,150,80,0.3)');
     glow.addColorStop(1, 'rgba(255,150,80,0)');
     g.fillStyle = glow;
-    g.beginPath(); g.arc(mx, my, 120, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(mx, my, 170, 0, Math.PI * 2); g.fill();
     var rng = SA.rng.streamRng(state.seed, 'flare');
     g.lineCap = 'round';
-    for (var i = 0; i < 7; i++) {
-      var t = 0.18 + i * 0.11;
-      var px = a.x + (b.x - a.x) * t + rng.range(-26, 26);
-      var py = a.y + (b.y - a.y) * t + rng.range(-20, 20);
-      var len = rng.range(26, 54);
+    for (var i = 0; i < 9; i++) {
+      var t = 0.14 + i * 0.09;
+      var px = a.x + (b.x - a.x) * t + rng.range(-30, 30);
+      var py = a.y + (b.y - a.y) * t + rng.range(-24, 24);
+      var len = rng.range(34, 68);
       var ang = Math.atan2(b.y - a.y, b.x - a.x) + rng.range(-0.5, 0.5);
-      g.strokeStyle = i % 2 ? 'rgba(255,170,80,0.85)' : 'rgba(255,220,140,0.9)';
-      g.lineWidth = 4;
+      g.strokeStyle = i % 2 ? 'rgba(255,170,80,0.9)' : 'rgba(255,220,140,0.95)';
+      g.lineWidth = 5;
       g.beginPath();
       g.moveTo(px, py);
       g.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
       g.stroke();
     }
-    SA.hud.haloText(g, 'SOLAR STORM', mx, my - 104, 28, '#a83d00');
+    SA.hud.haloText(g, 'SOLAR STORM', mx - 70, my - 96, 34, '#a83d00');
+    // The decision that ended the run, recorded beside the lane itself:
+    // the captain rode the storm out and paid in hull. Route choice is
+    // the game's core decision, so its price stays visible in defeat.
+    SA.hud.panel(g, mx - 300, my - 76, 310, 40);
+    SA.hud.plainText(g, 'RODE IT OUT — HULL −12', mx - 145, my - 55, 26, '#a83d00', 'center', 800);
   }
 
   // The lost Wayfarer: the same dart, listing, its hull split by a glowing
   // crack, bright shards drifting clear, inside a warning ring. Luminous
   // wreckage on a bright chart — never a dark overlay.
   function drawBreachShip(g, x, y, scale, tick, seed) {
-    // Warning ring: twin orange-red circles with tick marks.
-    g.strokeStyle = '#ff5a2a'; g.lineWidth = 5;
-    g.beginPath(); g.arc(x, y, 60, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(255,150,60,0.75)'; g.lineWidth = 3;
-    g.beginPath(); g.arc(x, y, 72, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = '#ff5a2a'; g.lineWidth = 5;
+    // Warning ring: twin orange-red circles with tick marks, sized to
+    // frame the larger wreck so the loss reads across the whole cell.
+    g.strokeStyle = '#ff5a2a'; g.lineWidth = 6;
+    g.beginPath(); g.arc(x, y, 84, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,150,60,0.75)'; g.lineWidth = 4;
+    g.beginPath(); g.arc(x, y, 100, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#ff5a2a'; g.lineWidth = 6;
     for (var k = 0; k < 4; k++) {
       var ka = k * Math.PI / 2 + Math.PI / 4;
       g.beginPath();
-      g.moveTo(x + Math.cos(ka) * 54, y + Math.sin(ka) * 54);
-      g.lineTo(x + Math.cos(ka) * 66, y + Math.sin(ka) * 66);
+      g.moveTo(x + Math.cos(ka) * 76, y + Math.sin(ka) * 76);
+      g.lineTo(x + Math.cos(ka) * 92, y + Math.sin(ka) * 92);
       g.stroke();
     }
     // Drifting shards, seeded so every capture matches byte for byte.
     var rng = SA.rng.streamRng(seed, 'breach');
-    for (var i = 0; i < 11; i++) {
+    for (var i = 0; i < 13; i++) {
       var ang = rng.range(0, Math.PI * 2);
-      var dist = rng.range(34, 62);
+      var dist = rng.range(44, 80);
       var drift = Math.sin(tick / 16 + i * 1.7) * 3;
       var sx = x + Math.cos(ang) * (dist + drift);
       var sy = y + Math.sin(ang) * (dist + drift);
@@ -290,6 +318,29 @@ var SA = SA || {};
         mine ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.30)';
       g.lineWidth = mine || heartLane ? 6 : 3;
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      // Direction chevrons on the lane the captain has chosen (and on the
+      // golden Heart Star lane once it opens): the chart shows a journey
+      // about to happen, not just a graph.
+      var chosen = mine && (e[0] === state.selected || e[1] === state.selected) && state.selected !== state.at;
+      if (chosen || heartLane) {
+        var from = e[0] === state.at ? a : b;
+        var to = e[0] === state.at ? b : a;
+        if (heartLane && state.at === 'heart') { from = b; to = a; }
+        var ang = Math.atan2(to.y - from.y, to.x - from.x);
+        g.strokeStyle = heartLane ? 'rgba(255,190,60,0.95)' : 'rgba(255,255,255,0.95)';
+        g.lineWidth = 5;
+        g.lineCap = 'round';
+        for (var ci = 1; ci <= 3; ci++) {
+          var t = ci / 4;
+          var cx = from.x + (to.x - from.x) * t;
+          var cy = from.y + (to.y - from.y) * t;
+          g.beginPath();
+          g.moveTo(cx - Math.cos(ang - 0.5) * 16, cy - Math.sin(ang - 0.5) * 16);
+          g.lineTo(cx + Math.cos(ang) * 6, cy + Math.sin(ang) * 6);
+          g.lineTo(cx - Math.cos(ang + 0.5) * 16, cy - Math.sin(ang + 0.5) * 16);
+          g.stroke();
+        }
+      }
       if (mine && !state.outcome) {
         var destId = e[0] === state.at ? e[1] : e[0];
         var dest = W.worldById(destId);
@@ -297,9 +348,9 @@ var SA = SA || {};
         if (dest.ring >= W.worldById(state.at).ring) {
           var cost = SA.resources.jumpCost(state, state.at, destId);
           var hereW = W.worldById(state.at);
-          var frac = dest.id === 'sable' ? 0.66 : dest.id === 'gloam' ? 0.6 : 0.55;
+          var frac = dest.id === 'sable' ? 0.52 : dest.id === 'gloam' ? 0.6 : 0.55;
           var lx = hereW.x + (dest.x - hereW.x) * frac;
-          var ly = hereW.y + (dest.y - hereW.y) * frac - (dest.id === 'sable' ? 44 : dest.id === 'cinder' ? 30 : 24);
+          var ly = hereW.y + (dest.y - hereW.y) * frac - (dest.id === 'sable' ? 58 : dest.id === 'cinder' ? 30 : 24);
           costPill(g, cost + ' FUEL', lx, ly);
         }
       }
@@ -319,17 +370,20 @@ var SA = SA || {};
     var breached = state.outcome === 'hull';
     g.strokeStyle = breached ? '#ff5a2a' : '#ffffff'; g.lineWidth = 4;
     g.beginPath(); g.arc(here.x, here.y, hr * 1.3 + 16, 0, Math.PI * 2); g.stroke();
-    var shipX = here.x > 1000 ? here.x - hr - 44 : here.x + hr + 40;
-    var shipY = here.y - hr - 16;
+    // The Wayfarer rides large and clear of names: at the Heart Star it
+    // berths up-left of the star so neither the HEART STAR label nor
+    // EMBERFALL is struck through; elsewhere it rides above its world.
+    var shipX = here.x > 1000 ? here.x - hr - 44 : here.x + hr + 52;
+    var shipY = here.x > 1000 ? here.y - hr - 88 : here.y - hr - 22;
     if (breached) {
       drawStormRemnants(g, state, tick);
-      drawBreachShip(g, shipX + 34, shipY - 34, 2.3, tick, state.seed);
+      drawBreachShip(g, shipX + 132, shipY + 18, 3.0, tick, state.seed);
     } else {
-      drawShip(g, shipX, shipY, 2.05, tick);
+      drawShip(g, shipX, shipY, 2.7, tick);
     }
     if (!state.outcome) {
-      var chipX = shipX + (here.x > 1000 ? -300 : 110);
-      var chipY = shipY + 16;
+      var chipX = shipX + (here.x > 1000 ? -320 : 96);
+      var chipY = shipY + 26;
       chipX = Math.max(8, Math.min(1280 - 202, chipX));
       chipY = Math.max(140, Math.min(720 - 44, chipY));
       SA.hud.panel(g, chipX, chipY, 190, 34);

@@ -8,6 +8,9 @@ var SA = SA || {};
   // Ring ids: 0 home anchorage, 1 inner, 2 middle, 3 outer, 4 heart star.
   // danger: 'SAFE' | 'STORMY' | 'PERILOUS'. beacon: a silent reef beacon sleeps
   // here. fragment: the ruins of this world hold an atlas fragment.
+  // labelDx/labelDy nudge a world's name clear of its neighbours on the
+  // chart; positions and offsets are presentation only — lane costs live
+  // in EDGES and never depend on where a disc is drawn.
   var WORLDS = [
     { id: 'home', name: 'HOME ANCHORAGE', ring: 0, x: 640, y: 408, r: 17, label: 'left',
       color: '#ffd98a', color2: '#ff9d5c', danger: 'SAFE', beacon: false, fragment: false,
@@ -19,10 +22,10 @@ var SA = SA || {};
     { id: 'kestrel', name: 'KESTREL', ring: 1, x: 702, y: 268, r: 24, label: 'above',
       color: '#ffb347', color2: '#e07b2a', danger: 'SAFE', beacon: false, fragment: true,
       kind: 'wreck', ground: '#f6c97b', ground2: '#e0a558', sky: '#ffe9bd' },
-    { id: 'mira', name: 'MIRA', ring: 1, x: 802, y: 402, r: 27,
+    { id: 'mira', name: 'MIRA', ring: 1, x: 802, y: 402, r: 27, labelDx: -44, labelDy: 10,
       color: '#2fd4c4', color2: '#1287a8', danger: 'SAFE', beacon: true, fragment: true,
       kind: 'beacon', ground: '#8fe8dd', ground2: '#4fb8c9', sky: '#d2fff6' },
-    { id: 'pell', name: 'PELL', ring: 1, x: 690, y: 520, r: 23, label: 'above',
+    { id: 'pell', name: 'PELL', ring: 1, x: 690, y: 520, r: 23, label: 'above', labelDx: -16,
       color: '#ff9db1', color2: '#e05c7e', danger: 'SAFE', beacon: false, fragment: true,
       kind: 'ruins', ground: '#ffc2cf', ground2: '#f08ba3', sky: '#ffe6ec' },
     { id: 'ondine', name: 'ONDINE', ring: 1, x: 468, y: 500, r: 24, label: 'above',
@@ -38,10 +41,10 @@ var SA = SA || {};
     { id: 'lumen', name: 'LUMEN', ring: 2, x: 962, y: 432, r: 26, label: 'left',
       color: '#ffe066', color2: '#e8a91c', danger: 'STORMY', beacon: false, fragment: true,
       kind: 'crystal', ground: '#ffe98f', ground2: '#eec95c', sky: '#fff6cf' },
-    { id: 'sable', name: 'SABLE', ring: 2, x: 822, y: 602, r: 27, label: 'above',
+    { id: 'sable', name: 'SABLE', ring: 2, x: 822, y: 588, r: 27, label: 'above', labelDx: 30,
       color: '#b388ff', color2: '#6a3fd4', danger: 'STORMY', beacon: true, fragment: true,
       kind: 'beacon', ground: '#cdb0ff', ground2: '#9a76e8', sky: '#efe4ff' },
-    { id: 'vesper', name: 'VESPER', ring: 2, x: 578, y: 640, r: 27, label: 'left',
+    { id: 'vesper', name: 'VESPER', ring: 2, x: 566, y: 646, r: 27, label: 'left', labelDy: -6,
       color: '#8f7bff', color2: '#4b3bb8', danger: 'STORMY', beacon: true, fragment: true,
       kind: 'beacon', ground: '#bdaaff', ground2: '#8c74e8', sky: '#ffd9ec' },
     { id: 'cinder', name: 'CINDER', ring: 2, x: 338, y: 540, r: 25, label: 'above',
@@ -54,13 +57,13 @@ var SA = SA || {};
     { id: 'threnos', name: 'THRENOS', ring: 3, x: 158, y: 238, r: 26,
       color: '#f4ead2', color2: '#b8a67e', danger: 'PERILOUS', beacon: false, fragment: true,
       kind: 'ruins', ground: '#f7efdb', ground2: '#ddd0ac', sky: '#fffbe9' },
-    { id: 'emberfall', name: 'EMBERFALL', ring: 3, x: 1022, y: 168, r: 25,
+    { id: 'emberfall', name: 'EMBERFALL', ring: 3, x: 1064, y: 224, r: 25, label: 'left',
       color: '#ffa53c', color2: '#d45d12', danger: 'PERILOUS', beacon: false, fragment: true,
       kind: 'wreck', ground: '#ffc27d', ground2: '#e88f45', sky: '#ffe8c9' },
-    { id: 'aurora', name: 'AURORA PRIME', ring: 3, x: 1122, y: 432, r: 29, label: 'above',
+    { id: 'aurora', name: 'AURORA PRIME', ring: 3, x: 1122, y: 432, r: 29, label: 'above', labelDx: -100,
       color: '#5cf2a0', color2: '#7a5cff', danger: 'PERILOUS', beacon: true, fragment: true,
       kind: 'beacon', ground: '#a5f7c9', ground2: '#6fd8a4', sky: '#e2ffe9' },
-    { id: 'lastlight', name: 'LAST LIGHT', ring: 3, x: 840, y: 664, r: 27, label: 'left',
+    { id: 'lastlight', name: 'LAST LIGHT', ring: 3, x: 824, y: 672, r: 27, label: 'left', labelDy: 2,
       color: '#ffd94d', color2: '#e08a1e', danger: 'PERILOUS', beacon: true, fragment: false,
       kind: 'beacon', ground: '#ffe98f', ground2: '#eec95c', sky: '#fff6cf' },
     { id: 'gloam', name: 'GLOAM', ring: 3, x: 300, y: 600, r: 26, label: 'left',
