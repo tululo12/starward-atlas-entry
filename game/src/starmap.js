@@ -179,6 +179,105 @@ var SA = SA || {};
     g.restore();
   }
 
+  // Storm-flare remnants along the lane that killed the ship: bright
+  // streaks and a cooling glow, so the cause reads without a word of UI.
+  function drawStormRemnants(g, state, tick) {
+    if (!state.stormFrom) return;
+    var a = W.worldById(state.stormFrom), b = W.worldById(state.at);
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    var glow = g.createRadialGradient(mx, my, 4, mx, my, 120);
+    glow.addColorStop(0, 'rgba(255,214,120,0.55)');
+    glow.addColorStop(0.55, 'rgba(255,150,80,0.28)');
+    glow.addColorStop(1, 'rgba(255,150,80,0)');
+    g.fillStyle = glow;
+    g.beginPath(); g.arc(mx, my, 120, 0, Math.PI * 2); g.fill();
+    var rng = SA.rng.streamRng(state.seed, 'flare');
+    g.lineCap = 'round';
+    for (var i = 0; i < 7; i++) {
+      var t = 0.18 + i * 0.11;
+      var px = a.x + (b.x - a.x) * t + rng.range(-26, 26);
+      var py = a.y + (b.y - a.y) * t + rng.range(-20, 20);
+      var len = rng.range(26, 54);
+      var ang = Math.atan2(b.y - a.y, b.x - a.x) + rng.range(-0.5, 0.5);
+      g.strokeStyle = i % 2 ? 'rgba(255,170,80,0.85)' : 'rgba(255,220,140,0.9)';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(px, py);
+      g.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
+      g.stroke();
+    }
+    SA.hud.haloText(g, 'SOLAR STORM', mx, my - 104, 28, '#a83d00');
+  }
+
+  // The lost Wayfarer: the same dart, listing, its hull split by a glowing
+  // crack, bright shards drifting clear, inside a warning ring. Luminous
+  // wreckage on a bright chart — never a dark overlay.
+  function drawBreachShip(g, x, y, scale, tick, seed) {
+    // Warning ring: twin orange-red circles with tick marks.
+    g.strokeStyle = '#ff5a2a'; g.lineWidth = 5;
+    g.beginPath(); g.arc(x, y, 60, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,150,60,0.75)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(x, y, 72, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#ff5a2a'; g.lineWidth = 5;
+    for (var k = 0; k < 4; k++) {
+      var ka = k * Math.PI / 2 + Math.PI / 4;
+      g.beginPath();
+      g.moveTo(x + Math.cos(ka) * 54, y + Math.sin(ka) * 54);
+      g.lineTo(x + Math.cos(ka) * 66, y + Math.sin(ka) * 66);
+      g.stroke();
+    }
+    // Drifting shards, seeded so every capture matches byte for byte.
+    var rng = SA.rng.streamRng(seed, 'breach');
+    for (var i = 0; i < 11; i++) {
+      var ang = rng.range(0, Math.PI * 2);
+      var dist = rng.range(34, 62);
+      var drift = Math.sin(tick / 16 + i * 1.7) * 3;
+      var sx = x + Math.cos(ang) * (dist + drift);
+      var sy = y + Math.sin(ang) * (dist + drift);
+      var s = rng.range(3, 7);
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(rng.range(0, Math.PI));
+      g.fillStyle = i % 3 ? '#ffd98a' : '#ff9d5c';
+      g.beginPath();
+      g.moveTo(-s, s * 0.6); g.lineTo(0, -s); g.lineTo(s, s * 0.6);
+      g.closePath(); g.fill();
+      g.restore();
+    }
+    // The ship itself, listing to port, engines dark.
+    g.save();
+    g.translate(x, y);
+    g.rotate(-0.42);
+    g.scale(scale, scale);
+    g.fillStyle = '#e07b4e';
+    g.beginPath(); g.moveTo(-6, -4); g.lineTo(-20, -18); g.lineTo(-12, 0); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-6, 6); g.lineTo(-20, 20); g.lineTo(-12, 2); g.closePath(); g.fill();
+    var hull = g.createLinearGradient(0, -12, 0, 12);
+    hull.addColorStop(0, '#fff4e0');
+    hull.addColorStop(0.5, '#f2d8b8');
+    hull.addColorStop(1, '#d9a06a');
+    g.fillStyle = hull;
+    g.beginPath();
+    g.moveTo(26, 1); g.lineTo(6, -11); g.lineTo(-16, -8); g.lineTo(-20, 1);
+    g.lineTo(-16, 10); g.lineTo(6, 12); g.closePath(); g.fill();
+    g.strokeStyle = '#8a4d1d'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#9ad8cf';
+    g.beginPath(); g.ellipse(10, -2, 7, 4.5, -0.2, 0, Math.PI * 2); g.fill();
+    // The crack: a jagged glowing split across the hull, bright core,
+    // orange halo, embers at the widest point.
+    g.strokeStyle = 'rgba(255,140,50,0.55)'; g.lineWidth = 7; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(14, -9); g.lineTo(6, -2); g.lineTo(10, 3); g.lineTo(2, 10);
+    g.stroke();
+    g.strokeStyle = '#fff3c4'; g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(14, -9); g.lineTo(6, -2); g.lineTo(10, 3); g.lineTo(2, 10);
+    g.stroke();
+    g.fillStyle = '#ffb84d';
+    g.beginPath(); g.arc(8, 0, 3.4, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+
   // The full map: lanes, worlds, the ship and its marker ring.
   function drawMap(g, state, tick) {
     g.drawImage(nebula(state.seed), 0, 0);
@@ -191,7 +290,7 @@ var SA = SA || {};
         mine ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.30)';
       g.lineWidth = mine || heartLane ? 6 : 3;
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-      if (mine) {
+      if (mine && !state.outcome) {
         var destId = e[0] === state.at ? e[1] : e[0];
         var dest = W.worldById(destId);
         // Label the outward lanes: the routes that push the chart further.
@@ -213,14 +312,21 @@ var SA = SA || {};
       g.beginPath(); g.arc(sel.x, sel.y, radiusOf(sel) + 10 + Math.sin(tick / 10) * 2, 0, Math.PI * 2); g.stroke();
     }
     // Ship and marker. The marker rides in a pale chip clear of the ship
-    // and of world names; end screens skip the chip.
+    // and of world names; end screens skip the chip. A breached hull
+    // turns the ring into a warning and the dart into wreckage.
     var here = W.worldById(state.at);
     var hr = radiusOf(here);
-    g.strokeStyle = '#ffffff'; g.lineWidth = 4;
+    var breached = state.outcome === 'hull';
+    g.strokeStyle = breached ? '#ff5a2a' : '#ffffff'; g.lineWidth = 4;
     g.beginPath(); g.arc(here.x, here.y, hr * 1.3 + 16, 0, Math.PI * 2); g.stroke();
     var shipX = here.x > 1000 ? here.x - hr - 44 : here.x + hr + 40;
     var shipY = here.y - hr - 16;
-    drawShip(g, shipX, shipY, 2.05, tick);
+    if (breached) {
+      drawStormRemnants(g, state, tick);
+      drawBreachShip(g, shipX + 34, shipY - 34, 2.3, tick, state.seed);
+    } else {
+      drawShip(g, shipX, shipY, 2.05, tick);
+    }
     if (!state.outcome) {
       var chipX = shipX + (here.x > 1000 ? -300 : 110);
       var chipY = shipY + 16;

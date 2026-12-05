@@ -156,9 +156,32 @@ var SA = SA || {};
     return state;
   }
 
+  // Preset 2 — defeat: the storm on the Vesper–Sable lane takes the hull.
+  // Built through the real travel path — jump, storm event, ride it out —
+  // so the lost Wayfarer is a state the game itself reaches, and the fuel
+  // left in the tank proves the hull, not the tank, ended the run.
+  function buildDefeat() {
+    var state = baseRun();
+    markMapped(state, ['verdance', 'kestrel', 'mira', 'pell', 'ondine', 'tern', 'lumen', 'sable', 'vesper']);
+    markScanned(state, ['halcyon', 'cinder', 'threnos', 'emberfall', 'aurora', 'lastlight', 'gloam']);
+    lightBeacons(state, ['mira', 'sable', 'vesper']);
+    state.at = 'vesper';
+    state.selected = 'sable';
+    state.fuel = 34; state.hull = 12; state.alloy = 6; state.data = 34;
+    state.fragments = 7;
+    state.missionTime = 25;
+    SA.log.add(state, SA.log.fragmentNote('vesper', 7));
+    R.doJump(state, 'sable'); // FUEL 34 -> 18, mission time 25 -> 27
+    if (!state.pendingEvent) state.pendingEvent = { type: 'storm', dest: 'sable' };
+    R.resolveEvent(state, 'ride'); // HULL 12 -> 0: checkEnd ends the run
+    state.stormFrom = 'vesper';
+    return state;
+  }
+
   var BUILDERS = {
     cover: buildCover,
     surface: buildSurface,
+    defeat: buildDefeat,
     discovery: buildDiscovery,
     victory: buildVictory
   };
@@ -173,6 +196,7 @@ var SA = SA || {};
     buildShot: buildShot,
     buildCover: buildCover,
     buildSurface: buildSurface,
+    buildDefeat: buildDefeat,
     buildDiscovery: buildDiscovery,
     buildVictory: buildVictory
   };

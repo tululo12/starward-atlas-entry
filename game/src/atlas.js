@@ -110,15 +110,43 @@ var SA = SA || {};
   }
 
   // Defeat keeps the same bright chart: the run ends, the Reef remains.
+  // The banner stays a slim top band; the hull readout is set largest so
+  // the cause of the ending survives thumbnail size.
   function drawDefeat(g, state, tick) {
     SA.starmap.drawMap(g, state, tick);
-    var title = state.outcome === 'hull' ? 'HULL BREACH — WAYFARER LOST' : 'STRANDED — NO WAY HOME';
-    SA.hud.drawEndBanner(g, title, statsLine(state), '#a8321d');
-    var advice = state.outcome === 'hull'
-      ? 'Repair with ALLOY before the storms add up. The Reef rewards the careful.'
+    var hullLost = state.outcome === 'hull';
+    var title = hullLost ? 'HULL BREACH — WAYFARER LOST' : 'STRANDED — NO WAY HOME';
+    SA.hud.panel(g, 12, 10, 1256, 126);
+    SA.hud.fittedText(g, title, 640, 42, 56, 1220, '#a8321d');
+    SA.hud.fittedText(g,
+      'WORLDS MAPPED ' + SA.resources.mappedCount(state) + '/16 · FRAGMENTS ' +
+      state.fragments + '/12 · BEACONS ' + state.beacons + '/5',
+      640, 84, 36, 1220, '#16264d');
+    // Second stats line, centred as one group: fuel and time at 32px,
+    // the hull verdict at 42px.
+    var segs = [
+      { text: 'FUEL ' + state.fuel, size: 32, color: '#0b7ea8' },
+      { text: ' · ', size: 32, color: '#3d5a8a' },
+      { text: 'HULL ' + state.hull + '%', size: 42, color: '#c73e1d' },
+      { text: ' · ', size: 32, color: '#3d5a8a' },
+      { text: 'MISSION TIME ' + state.missionTime, size: 32, color: '#3d5a8a' }
+    ];
+    var totalW = 0;
+    segs.forEach(function (s) {
+      g.font = '800 ' + s.size + 'px "Segoe UI", Arial, sans-serif';
+      s.w = g.measureText(s.text).width;
+      totalW += s.w;
+    });
+    var sx = 640 - totalW / 2;
+    segs.forEach(function (s) {
+      SA.hud.plainText(g, s.text, sx, 116, s.size, s.color, 'left', 800);
+      sx += s.w;
+    });
+    var advice = hullLost
+      ? 'FUEL ' + state.fuel + ' remained — the hull, not the tank, ended this run. Repair before the storms add up.'
       : 'Harvest crystals before your last jump. A dry tank above a living field is only a problem.';
-    SA.hud.panel(g, 240, 560, 800, 56);
-    SA.hud.fittedText(g, advice, 640, 588, 26, 770, '#16264d');
+    SA.hud.panel(g, 200, 140, 800, 56);
+    SA.hud.fittedText(g, advice, 600, 168, 26, 770, '#16264d');
     SA.hud.button(g, 'chart-again', 16, 640, 300, 56, 'CHART AGAIN', { primary: true, size: 28 });
   }
 
