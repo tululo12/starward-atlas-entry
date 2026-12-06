@@ -76,7 +76,8 @@ var SA = SA || {};
     var r = radiusOf(w);
     if (rec.beaconLit) {
       var halo = g.createRadialGradient(w.x, w.y, r, w.x, w.y, r * 2.4);
-      halo.addColorStop(0, 'rgba(255,205,80,0.75)');
+      halo.addColorStop(0, 'rgba(255,205,80,0.88)');
+      halo.addColorStop(0.55, 'rgba(255,190,70,0.45)');
       halo.addColorStop(1, 'rgba(255,205,80,0)');
       g.fillStyle = halo;
       g.beginPath(); g.arc(w.x, w.y, r * 2.4, 0, Math.PI * 2); g.fill();
@@ -93,10 +94,22 @@ var SA = SA || {};
     g.beginPath(); g.ellipse(w.x, w.y - r * 0.25, r, r * 0.22, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = 'rgba(20,30,80,0.12)';
     g.beginPath(); g.ellipse(w.x, w.y + r * 0.4, r, r * 0.2, 0, 0, Math.PI * 2); g.fill();
+    // A place, not a ball: every charted world wears the mark of what
+    // waits on its surface, so the chart reads as sixteen destinations
+    // rather than sixteen coloured spheres. Unscanned worlds stay blank.
+    if (known && w.id !== 'heart') drawWorldMark(g, w, r);
     g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.75)';
     g.lineWidth = 2;
     g.beginPath(); g.arc(w.x, w.y, r, 0, Math.PI * 2); g.stroke();
+    if (w.id === 'home') {
+      // Home Anchorage wears its orbital ring: the harbour every route
+      // starts from, marked as a station rather than a world.
+      g.strokeStyle = 'rgba(255,217,138,0.9)'; g.lineWidth = 3;
+      g.beginPath(); g.ellipse(w.x, w.y, r * 1.9, r * 0.62, -0.35, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#fff3cf';
+      g.beginPath(); g.arc(w.x + r * 1.72, w.y - r * 0.55, 3.5, 0, Math.PI * 2); g.fill();
+    }
     if (w.id === 'heart') drawHeartStar(g, state, w, tick);
     // Name beside the world, flipped above it where the frame edge or the
     // destination panel would swallow it; unscanned worlds keep their mystery.
@@ -121,6 +134,77 @@ var SA = SA || {};
     }
   }
 
+  // The surface mark of one world, drawn inside its disc clip: crystal
+  // sparkles, a beacon tower, ruin pillars, a wreck scar, living light —
+  // the same vocabulary the surface screen uses, at chart scale.
+  function drawWorldMark(g, w, r) {
+    var x = w.x, y = w.y;
+    if (w.id === 'aurora') {
+      // Aurora Prime: two waving curtains of green and violet light.
+      g.lineCap = 'round';
+      g.strokeStyle = 'rgba(120,255,190,0.85)'; g.lineWidth = Math.max(2, r * 0.12);
+      g.beginPath();
+      g.moveTo(x - r * 0.8, y - r * 0.25);
+      g.quadraticCurveTo(x - r * 0.3, y - r * 0.55, x + r * 0.1, y - r * 0.3);
+      g.quadraticCurveTo(x + r * 0.5, y - r * 0.05, x + r * 0.85, y - r * 0.35);
+      g.stroke();
+      g.strokeStyle = 'rgba(160,120,255,0.9)';
+      g.beginPath();
+      g.moveTo(x - r * 0.75, y + r * 0.05);
+      g.quadraticCurveTo(x - r * 0.2, y - r * 0.2, x + r * 0.25, y + r * 0.02);
+      g.quadraticCurveTo(x + r * 0.55, y + r * 0.2, x + r * 0.8, y - r * 0.05);
+      g.stroke();
+      return;
+    }
+    if (w.id === 'gloam') {
+      // Gloam glows with its own living light: bright motes in the disc.
+      g.fillStyle = 'rgba(77,232,216,1)';
+      [[-0.4, -0.2], [0.1, -0.45], [0.45, 0.05], [-0.15, 0.3], [0.3, 0.45]].forEach(function (p) {
+        g.beginPath(); g.arc(x + p[0] * r, y + p[1] * r, Math.max(2, r * 0.11), 0, Math.PI * 2); g.fill();
+      });
+      return;
+    }
+    if (w.id === 'halcyon') {
+      // The calm harbour: two soft cloud arcs.
+      g.strokeStyle = 'rgba(92,242,160,0.9)'; g.lineWidth = Math.max(2, r * 0.13); g.lineCap = 'round';
+      g.beginPath(); g.arc(x - r * 0.15, y - r * 0.1, r * 0.5, Math.PI * 1.05, Math.PI * 1.75); g.stroke();
+      g.beginPath(); g.arc(x + r * 0.2, y + r * 0.25, r * 0.42, Math.PI * 1.1, Math.PI * 1.8); g.stroke();
+      return;
+    }
+    if (w.kind === 'crystal') {
+      // Crystal worlds glitter: three cyan diamond sparkles.
+      [[-0.35, -0.3], [0.15, -0.05], [0.4, 0.35]].forEach(function (p) {
+        var sx = x + p[0] * r, sy = y + p[1] * r, s = Math.max(3.5, r * 0.24);
+        g.fillStyle = 'rgba(127,232,255,0.95)';
+        g.beginPath();
+        g.moveTo(sx, sy - s); g.lineTo(sx + s * 0.45, sy); g.lineTo(sx, sy + s); g.lineTo(sx - s * 0.45, sy);
+        g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.beginPath(); g.arc(sx, sy, Math.max(1.2, s * 0.22), 0, Math.PI * 2); g.fill();
+      });
+    } else if (w.kind === 'beacon') {
+      // Beacon worlds carry their tower: a white mast and a gold lamp.
+      g.strokeStyle = 'rgba(255,184,77,1)'; g.lineWidth = Math.max(2, r * 0.12); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y + r * 0.45); g.lineTo(x, y - r * 0.35); g.stroke();
+      g.beginPath(); g.moveTo(x - r * 0.3, y + r * 0.45); g.lineTo(x, y + r * 0.1); g.lineTo(x + r * 0.3, y + r * 0.45); g.stroke();
+      g.fillStyle = '#ffd94d';
+      g.beginPath(); g.arc(x, y - r * 0.45, Math.max(2.5, r * 0.18), 0, Math.PI * 2); g.fill();
+    } else if (w.kind === 'ruins') {
+      // Ruin worlds show their pillars, sunlit gold.
+      g.fillStyle = 'rgba(255,207,110,0.95)';
+      [-0.4, 0, 0.4].forEach(function (px, i) {
+        var h = r * (i === 1 ? 0.62 : 0.45);
+        g.fillRect(x + px * r - r * 0.07, y + r * 0.35 - h, r * 0.14, h);
+      });
+    } else if (w.kind === 'wreck') {
+      // Wreck worlds bear the scar of a crashed hull.
+      g.strokeStyle = 'rgba(90,50,20,0.75)'; g.lineWidth = Math.max(2, r * 0.13); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x - r * 0.5, y + r * 0.3); g.lineTo(x + r * 0.35, y - r * 0.3); g.stroke();
+      g.fillStyle = 'rgba(255,217,138,0.9)';
+      g.beginPath(); g.arc(x + r * 0.42, y - r * 0.36, Math.max(2, r * 0.11), 0, Math.PI * 2); g.fill();
+    }
+  }
+
   // The Heart Star: dim and labelled with its price until the atlas is
   // complete, then a great gold star with rays.
   function drawHeartStar(g, state, w, tick) {
@@ -131,7 +215,8 @@ var SA = SA || {};
       // halo, a bright core disc larger than any world, and long rays.
       var halo = g.createRadialGradient(w.x, w.y, 10, w.x, w.y, 190 * pulse);
       halo.addColorStop(0, 'rgba(255,230,150,0.95)');
-      halo.addColorStop(0.5, 'rgba(255,190,80,0.5)');
+      halo.addColorStop(0.5, 'rgba(255,190,80,0.68)');
+      halo.addColorStop(0.78, 'rgba(255,180,70,0.34)');
       halo.addColorStop(1, 'rgba(255,190,80,0)');
       g.fillStyle = halo;
       g.beginPath(); g.arc(w.x, w.y, 190 * pulse, 0, Math.PI * 2); g.fill();
@@ -141,8 +226,8 @@ var SA = SA || {};
       core.addColorStop(1, '#ffb347');
       g.fillStyle = core;
       g.beginPath(); g.arc(w.x, w.y, 46, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(255,220,120,0.9)';
-      g.lineWidth = 5;
+      g.strokeStyle = 'rgba(255,220,120,0.95)';
+      g.lineWidth = 6;
       for (var i = 0; i < 12; i++) {
         var a = (i / 12) * Math.PI * 2 + tick / 240;
         var inner = 52, outer = (i % 2 ? 86 : 116) * pulse;
@@ -153,7 +238,9 @@ var SA = SA || {};
       }
     }
     SA.hud.haloText(g, 'HEART STAR', w.x - w.r - 70, w.y - 30, 28, '#7a4d00', 'right');
-    if (!lit) SA.hud.haloText(g, '12 FRAGMENTS + 5 BEACONS', w.x + 14, w.y + 44, 24, '#7a4d00', 'right');
+    // The price of the locked star rides under its name, clear of Aurora
+    // Prime's label and disc below.
+    if (!lit) SA.hud.haloText(g, '12 FRAGMENTS + 5 BEACONS', w.x - w.r - 70, w.y + 6, 24, '#7a4d00', 'right');
   }
 
   // The Wayfarer: a bright dart with fins, a canopy glint and a drifting
@@ -232,8 +319,8 @@ var SA = SA || {};
     // The decision that ended the run, recorded beside the lane itself:
     // the captain rode the storm out and paid in hull. Route choice is
     // the game's core decision, so its price stays visible in defeat.
-    SA.hud.panel(g, mx - 300, my - 76, 310, 40);
-    SA.hud.plainText(g, 'RODE IT OUT — HULL −12', mx - 145, my - 55, 26, '#a83d00', 'center', 800);
+    SA.hud.panel(g, mx - 330, my - 76, 344, 40);
+    SA.hud.plainText(g, 'RODE IT OUT — HULL −12', mx - 158, my - 55, 28, '#a83d00', 'center', 800);
   }
 
   // The lost Wayfarer: the same dart, listing, its hull split by a glowing
@@ -243,15 +330,15 @@ var SA = SA || {};
     // Warning ring: twin orange-red circles with tick marks, sized to
     // frame the larger wreck so the loss reads across the whole cell.
     g.strokeStyle = '#ff5a2a'; g.lineWidth = 6;
-    g.beginPath(); g.arc(x, y, 84, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(x, y, 88, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = 'rgba(255,150,60,0.75)'; g.lineWidth = 4;
-    g.beginPath(); g.arc(x, y, 100, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(x, y, 104, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = '#ff5a2a'; g.lineWidth = 6;
     for (var k = 0; k < 4; k++) {
       var ka = k * Math.PI / 2 + Math.PI / 4;
       g.beginPath();
-      g.moveTo(x + Math.cos(ka) * 76, y + Math.sin(ka) * 76);
-      g.lineTo(x + Math.cos(ka) * 92, y + Math.sin(ka) * 92);
+      g.moveTo(x + Math.cos(ka) * 80, y + Math.sin(ka) * 80);
+      g.lineTo(x + Math.cos(ka) * 96, y + Math.sin(ka) * 96);
       g.stroke();
     }
     // Drifting shards, seeded so every capture matches byte for byte.
@@ -350,11 +437,12 @@ var SA = SA || {};
           var hereW = W.worldById(state.at);
           var frac = dest.id === 'sable' ? 0.52 : dest.id === 'gloam' ? 0.6 : 0.55;
           var lx = hereW.x + (dest.x - hereW.x) * frac;
-          var ly = hereW.y + (dest.y - hereW.y) * frac - (dest.id === 'sable' ? 58 : dest.id === 'cinder' ? 30 : 24);
+          var ly = hereW.y + (dest.y - hereW.y) * frac - (dest.id === 'sable' ? 58 : dest.id === 'cinder' ? 38 : 24);
           costPill(g, cost + ' FUEL', lx, ly);
         }
       }
     });
+    drawAsteroidLanes(g, state);
     W.WORLDS.forEach(function (w) { drawPlanet(g, state, w, tick); });
     // Selection ring.
     var sel = W.worldById(state.selected);
@@ -377,7 +465,7 @@ var SA = SA || {};
     var shipY = here.x > 1000 ? here.y - hr - 88 : here.y - hr - 22;
     if (breached) {
       drawStormRemnants(g, state, tick);
-      drawBreachShip(g, shipX + 132, shipY + 18, 3.0, tick, state.seed);
+      drawBreachShip(g, shipX + 132, shipY + 18, 3.1, tick, state.seed);
     } else {
       drawShip(g, shipX, shipY, 2.7, tick);
     }
@@ -389,6 +477,44 @@ var SA = SA || {};
       SA.hud.panel(g, chipX, chipY, 190, 34);
       SA.hud.plainText(g, 'YOU ARE HERE', chipX + 95, chipY + 18, 24, '#0b4d7a', 'center', 800);
     }
+  }
+
+  // Asteroid lanes made visible: every lane that arrives at an outer
+  // world can roll an asteroid event, so those lanes carry a seeded
+  // scatter of tumbling rocks on their outer half. The chart itself
+  // warns where threading rocks is part of the price of going far.
+  function drawAsteroidLanes(g, state) {
+    var rng = SA.rng.streamRng(state.seed, 'asteroids');
+    W.EDGES.forEach(function (e) {
+      var a = W.worldById(e[0]), b = W.worldById(e[1]);
+      if (a.ring !== 3 && b.ring !== 3) return;
+      var outer = a.ring === 3 ? a : b;
+      var inner = a.ring === 3 ? b : a;
+      if (outer.id === 'heart' || inner.id === 'heart') return;
+      var dx = outer.x - inner.x, dy = outer.y - inner.y;
+      var len = Math.hypot(dx, dy) || 1;
+      var nx = -dy / len, ny = dx / len;
+      for (var i = 0; i < 6; i++) {
+        var t = 0.5 + i * 0.075 + rng.range(-0.02, 0.02);
+        var off = rng.range(-13, 13);
+        var rx = inner.x + dx * t + nx * off;
+        var ry = inner.y + dy * t + ny * off;
+        var s = rng.range(8, 13.5);
+        var rot = rng.range(0, Math.PI * 2);
+        g.save();
+        g.translate(rx, ry);
+        g.rotate(rot);
+        g.fillStyle = '#f2b45c';
+        g.beginPath();
+        g.moveTo(-s, s * 0.5); g.lineTo(-s * 0.3, -s * 0.8); g.lineTo(s * 0.7, -s * 0.5);
+        g.lineTo(s, s * 0.4); g.lineTo(s * 0.2, s * 0.85); g.lineTo(-s * 0.6, s * 0.7);
+        g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,240,208,0.9)'; g.lineWidth = 1.6; g.stroke();
+        g.fillStyle = 'rgba(255,250,235,0.5)';
+        g.beginPath(); g.arc(-s * 0.2, -s * 0.2, s * 0.28, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+    });
   }
 
   // A route cost on a pale pill, big enough to read at thumbnail size.

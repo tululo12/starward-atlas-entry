@@ -291,28 +291,28 @@ var SA = SA || {};
       return;
     }
     if (site.type === 'crystal') {
+      // A harvested field keeps a soft cyan breath and bright shard tips:
+      // the fuel is gone, but the place still glitters where it grew.
       var glow = g.createRadialGradient(c.x, c.y, 2, c.x, c.y, 72);
-      glow.addColorStop(0, site.done ? 'rgba(160,180,200,0.25)' : 'rgba(120,240,255,0.6)');
+      glow.addColorStop(0, site.done ? 'rgba(140,225,245,0.42)' : 'rgba(120,240,255,0.6)');
       glow.addColorStop(1, 'rgba(120,240,255,0)');
       g.fillStyle = glow;
       g.beginPath(); g.arc(c.x, c.y, 72, 0, Math.PI * 2); g.fill();
       var shards = [[-24, 12, 42], [0, -10, 62], [24, 12, 38], [-10, 16, 28], [13, 18, 24], [-32, 16, 22], [33, 18, 20]];
       shards.forEach(function (s, i) {
-        g.fillStyle = site.done ? '#9fb4c4' : (i % 2 ? '#35c8ec' : '#8ff2ff');
+        g.fillStyle = site.done ? (i % 2 ? '#a8cede' : '#c4e6f2') : (i % 2 ? '#35c8ec' : '#8ff2ff');
         g.beginPath();
         g.moveTo(c.x + s[0] - 10, c.y + s[1] + 12);
         g.lineTo(c.x + s[0], c.y + s[1] - s[2] + 12);
         g.lineTo(c.x + s[0] + 10, c.y + s[1] + 12);
         g.closePath(); g.fill();
         g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 2; g.stroke();
-        if (!site.done) {
-          g.fillStyle = 'rgba(255,255,255,0.75)';
-          g.beginPath();
-          g.moveTo(c.x + s[0], c.y + s[1] - s[2] + 12);
-          g.lineTo(c.x + s[0] + 5, c.y + s[1] + 12);
-          g.lineTo(c.x + s[0] - 2, c.y + s[1] + 12);
-          g.closePath(); g.fill();
-        }
+        g.fillStyle = site.done ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.75)';
+        g.beginPath();
+        g.moveTo(c.x + s[0], c.y + s[1] - s[2] + 12);
+        g.lineTo(c.x + s[0] + 5, c.y + s[1] + 12);
+        g.lineTo(c.x + s[0] - 2, c.y + s[1] + 12);
+        g.closePath(); g.fill();
       });
       var yld = SA.upgrades.crystalYield(state, world.ring);
       if (site.done) {
@@ -432,7 +432,18 @@ var SA = SA || {};
       g.ellipse(c.x - dir * (58 + dp * 17), c.y + 24 - dp * 4, 11 - dp * 1.6, 7 - dp, 0, 0, Math.PI * 2);
       g.fill();
     }
-    g.save(); g.translate(c.x, c.y); g.scale(dir * 2.1, 2.1);
+    // Headlight cone ahead of the mast: the rover is working the ground
+    // in front of it, not posing on it.
+    var cone = g.createLinearGradient(c.x, c.y, c.x + dir * 150, c.y);
+    cone.addColorStop(0, 'rgba(255,242,190,0.35)');
+    cone.addColorStop(1, 'rgba(255,242,190,0)');
+    g.fillStyle = cone;
+    g.beginPath();
+    g.moveTo(c.x + dir * 30, c.y - 14);
+    g.lineTo(c.x + dir * 150, c.y - 44);
+    g.lineTo(c.x + dir * 150, c.y + 30);
+    g.closePath(); g.fill();
+    g.save(); g.translate(c.x, c.y); g.scale(dir * 2.35, 2.35);
     // Wheels.
     g.fillStyle = '#33415e';
     [-24, -8, 8, 24].forEach(function (wx) {
@@ -536,16 +547,29 @@ var SA = SA || {};
       g.fillStyle = 'rgba(51,65,94,' + (0.16 + 0.3 * (i / Math.max(1, visit.trail.length))) + ')';
       g.beginPath(); g.ellipse(c.x, c.y + 6, 13, 5, 0, 0, Math.PI * 2); g.fill();
     });
-    // Scanner reach around the rover: a firm outer ring at full radius
-    // and a brighter pulse ring inside it, so the scan visibly answers.
+    // Scanner reach around the rover: a swept disc of light with a firm
+    // ticked outer ring at full radius and a brighter pulse ring inside
+    // it, so the scan visibly answers at any size.
     var rc = tileCenter(visit.rover.px, visit.rover.py);
     var radius = SA.upgrades.scanRadius(state);
-    g.strokeStyle = 'rgba(20,180,165,0.55)';
-    g.lineWidth = 4;
+    g.fillStyle = 'rgba(47,212,196,0.07)';
+    g.beginPath(); g.ellipse(rc.x, rc.y, radius * TW, radius * TH, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(14,165,150,0.8)';
+    g.lineWidth = 6;
     g.beginPath(); g.ellipse(rc.x, rc.y, radius * TW, radius * TH, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(14,165,150,0.85)';
+    g.lineWidth = 5; g.lineCap = 'round';
+    for (var tk = 0; tk < 8; tk++) {
+      var ta = tk * Math.PI / 4 + Math.PI / 8;
+      var tx1 = rc.x + Math.cos(ta) * radius * TW * 0.94;
+      var ty1 = rc.y + Math.sin(ta) * radius * TH * 0.94;
+      var tx2 = rc.x + Math.cos(ta) * radius * TW * 1.06;
+      var ty2 = rc.y + Math.sin(ta) * radius * TH * 1.06;
+      g.beginPath(); g.moveTo(tx1, ty1); g.lineTo(tx2, ty2); g.stroke();
+    }
     var pulseR = 0.55 + 0.2 * Math.sin(tick / 10);
-    g.strokeStyle = 'rgba(47,212,196,0.75)';
-    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(47,212,196,0.9)';
+    g.lineWidth = 4;
     g.beginPath(); g.ellipse(rc.x, rc.y, radius * TW * pulseR, radius * TH * pulseR, 0, 0, Math.PI * 2); g.stroke();
     // Lander pad and ship.
     var lc = tileCenter(LANDER.x, LANDER.y);
@@ -570,11 +594,12 @@ var SA = SA || {};
       SA.hud.haloText(g, 'DUST STORM', sc.x, sc.y - TH * 2.5, 32, '#8a3d00');
     }
     drawRover(g, visit, tick);
-    // Floating harvest numbers, lifted clear of site labels so the find
-    // and the place it came from never print over each other.
+    // Floating harvest numbers, lifted toward the find that earned them
+    // and clear of site labels and storm art, so the number and the
+    // place it came from never print over each other.
     visit.floaters.forEach(function (f) {
       var c = tileCenter(f.x, f.y);
-      SA.hud.haloText(g, f.text, c.x - 60, c.y - 84 - f.age * 0.5, 40, f.color);
+      SA.hud.haloText(g, f.text, c.x + 30, c.y - 96 - f.age * 0.5, 40, f.color);
     });
     // Bottom bar: world name, actions, controls hint. Buttons are wide
     // enough that their labels sit inside their own borders.
@@ -619,7 +644,7 @@ var SA = SA || {};
   // the frame width so the world keeps the rest. Entries wrap to at most
   // two lines; the panel grows down, never wider.
   function drawSurfaceLog(g, state) {
-    var x = 896, y = 236, w = 368, h = 306;
+    var x = 896, y = 236, w = 368, h = 336;
     SA.hud.panel(g, x, y, w, h);
     SA.hud.plainText(g, 'DISCOVERY LOG', x + 18, y + 30, 30, '#7a4d00', 'left', 800);
     var entries = SA.log.recent(state, 3);
@@ -628,7 +653,7 @@ var SA = SA || {};
       logEntryLines(g, e.text, w - 44).forEach(function (line) {
         if (ly > y + h - 16) return;
         drawLogLine(g, line, x + 18, ly);
-        ly += 38;
+        ly += 37;
       });
       ly += 8;
     });
@@ -637,21 +662,21 @@ var SA = SA || {};
   // Wrap one entry for the panel; entry texts are kept short enough to
   // land on two lines at this size (see log.js notes).
   function logEntryLines(g, text, maxW) {
-    return wrapLines(g, text, maxW, 32);
+    return wrapLines(g, text, maxW, 33);
   }
 
   // One log line: a leading "WORLD —" name in dark gold, the rest navy.
   function drawLogLine(g, line, x, y) {
     var cut = line.indexOf(' — ');
     if (cut < 0) {
-      SA.hud.plainText(g, line, x, y, 32, '#16264d', 'left', 700);
+      SA.hud.plainText(g, line, x, y, 33, '#16264d', 'left', 800);
       return;
     }
     var name = line.slice(0, cut + 3);
-    SA.hud.plainText(g, name, x, y, 32, '#8a5a00', 'left', 800);
-    g.font = '800 32px "Segoe UI", Arial, sans-serif';
+    SA.hud.plainText(g, name, x, y, 33, '#7a4d00', 'left', 800);
+    g.font = '800 33px "Segoe UI", Arial, sans-serif';
     var nameW = g.measureText(name).width;
-    SA.hud.plainText(g, line.slice(cut + 3), x + nameW, y, 32, '#16264d', 'left', 700);
+    SA.hud.plainText(g, line.slice(cut + 3), x + nameW, y, 33, '#16264d', 'left', 800);
   }
 
   function wrapLines(g, text, maxW, size) {

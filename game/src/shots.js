@@ -101,11 +101,12 @@ var SA = SA || {};
     return state;
   }
 
-  // Preset 3 — discovery and danger: the Vesper ruins give up the seventh
-  // fragment while a dust storm closes in on a battered hull. Every site
-  // type the surface can hold is on stage and revealed — ruins, beacon,
-  // crystal field, wreck and an erupting geyser — spaced so no two labels
-  // print over each other.
+  // Preset 3 — discovery and danger: the rover has just harvested the
+  // crystal field (+18 FUEL still rising) and the Vesper ruins give up
+  // the seventh fragment while a dust storm closes in on a battered
+  // hull. Every site type the surface can hold is on stage and revealed
+  // — ruins, beacon, harvested crystal field, wreck and an erupting
+  // geyser — spaced so no two labels print over each other.
   function buildDiscovery() {
     var state = baseRun();
     markMapped(state, ['verdance', 'kestrel', 'mira', 'pell', 'ondine', 'sable', 'vesper']);
@@ -120,12 +121,15 @@ var SA = SA || {};
       showLog: true,
       rover: { x: 9, y: 8, dir: 1 },
       trail: [{ x: 5, y: 9 }, { x: 6, y: 9 }, { x: 7, y: 8 }, { x: 8, y: 8 }],
-      floaters: [{ text: 'FRAGMENT 7/12', color: '#d98a00', age: 12, x: 9, y: 8 }],
+      floaters: [
+        { text: 'FRAGMENT 7/12', color: '#d98a00', age: 12, x: 9, y: 8 },
+        { text: '+18 FUEL', color: '#0b7ea8', age: 10, x: 6, y: 12 }
+      ],
       storm: { x: 5, y: 6, phase: 0 },
       sites: [
         site('ruins', 13, 10, { done: true }),
         site('beacon', 11, 6, {}),
-        site('crystal', 6, 12, {}),
+        site('crystal', 6, 12, { done: true }),
         site('wreck', 14, 13, { amount: 12 }),
         site('geyser', 10, 13, {})
       ]
